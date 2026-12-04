@@ -10,7 +10,7 @@ egui = { version = "0.37.0", default-features = false }
 egui_extras = { version = "0.37.0", features = ["svg"] }
 egui-wgpu = "0.37.0"
 egui_plot = "0.38.0"
-eframe = { version = "0.37.0", default-features = false, features = ["wayland", "x11", "wgpu"] }
+eframe = { version = "0.37.0", default-features = false, features = ["clipboard", "wayland", "x11", "wgpu"] }
 egui_dnd = "0.18.0"
 egui_commonmark = "0.26.0"
 wgpu = "30.0.1"
