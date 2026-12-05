@@ -1,6 +1,6 @@
 use app::{RenderAction, RenderModelAction, StageLightingState};
 use egui::{
-    Color32, CornerRadius, FontFamily, FontId, FontTweak, Stroke, TextStyle, Visuals,
+    Color32, CornerRadius, FontFamily, FontId, Stroke, TextStyle, Visuals,
     ecolor::linear_f32_from_gamma_u8,
     style::{WidgetVisuals, Widgets},
 };
@@ -620,51 +620,28 @@ pub fn checkerboard_texture(
 }
 
 pub fn default_fonts() -> egui::FontDefinitions {
-    // The default fonts don't support Japanese or Chinese characters.
+    // The default fonts don't have very good legibility on some displays.
+    // The default fonts also don't support Japanese or Chinese characters.
     // These languages are required to display some user mods correctly.
-    let emoji = decompress_woff2(include_bytes!("fonts/emoji.woff2")).unwrap();
-    let noto_emoji = decompress_woff2(include_bytes!("fonts/NotoEmoji-Regular.woff2")).unwrap();
-    egui::FontDefinitions {
-        font_data: BTreeMap::from([
-            (
-                "noto".to_owned(),
-                Arc::new(egui::FontData::from_owned(FONT_BYTES.clone())),
-            ),
-            (
-                "noto-emoji".to_owned(),
-                Arc::new(egui::FontData::from_owned(noto_emoji).tweak(FontTweak {
-                    scale: 0.81,           // make it smaller
-                    y_offset_factor: -0.2, // move it up
-                    y_offset: 0.0,
-                    ..Default::default()
-                })),
-            ),
-            (
-                "emoji".to_owned(),
-                Arc::new(egui::FontData::from_owned(emoji).tweak(FontTweak {
-                    scale: 1.0,           // make it smaller
-                    y_offset_factor: 0.0, // move it down slightly
-                    y_offset: 2.0,
-                    ..Default::default()
-                })),
-            ),
-        ]),
-        families: BTreeMap::from([
-            (
-                // Use the same font for monospace for a consistent look for numeric digits.
-                egui::FontFamily::Monospace,
-                vec!["noto".to_owned(), "emoji".to_owned()],
-            ),
-            (
-                egui::FontFamily::Proportional,
-                vec!["noto".to_owned(), "emoji".to_owned()],
-            ),
-            (
-                egui::FontFamily::Name("emoji".into()),
-                vec!["emoji".to_owned()],
-            ),
-        ]),
-    }
+    let mut fonts = egui::FontDefinitions::default();
+
+    fonts.font_data.insert(
+        "noto".to_owned(),
+        Arc::new(egui::FontData::from_owned(FONT_BYTES.clone())),
+    );
+    // Use the same font for monospace for a consistent look for numeric digits
+    fonts
+        .families
+        .entry(FontFamily::Monospace)
+        .or_default()
+        .insert(0, "noto".to_owned());
+    fonts
+        .families
+        .entry(FontFamily::Proportional)
+        .or_default()
+        .insert(0, "noto".to_owned());
+
+    fonts
 }
 
 pub fn default_text_styles() -> BTreeMap<TextStyle, FontId> {
