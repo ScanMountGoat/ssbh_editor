@@ -3,7 +3,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## unreleased
+## 0.12.1 - 2026-12-07
 ### Fixed
 * Fixed an issue where copy pasting text to and from the system clipboard would not work.
 * Fixed an issue where some shaders would render the wrong the vertex attributes in some cases.
