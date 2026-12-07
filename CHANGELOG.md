@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## unreleased
 ### Fixed
 * Fixed an issue where copy pasting text to and from the system clipboard would not work.
+* Fixed an issue where some shaders would render the wrong the vertex attributes in some cases.
 
 ## 0.12.0 - 2026-11-26
 ### Added
