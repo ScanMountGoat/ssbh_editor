@@ -109,9 +109,6 @@ pub struct SsbhApp {
     pub material_presets: Vec<MatlEntryData>,
     pub default_presets: Vec<MatlEntryData>,
 
-    pub red_checkerboard: egui::TextureId,
-    pub yellow_checkerboard: egui::TextureId,
-
     pub draw_bone_names: bool,
     pub enable_helper_bones: bool,
 
@@ -733,8 +730,6 @@ impl SsbhApp {
             &mut self.material_presets,
             &self.default_thumbnails,
             render_state.shared_data.database(),
-            self.red_checkerboard,
-            self.yellow_checkerboard,
         );
 
         // Don't reopen the window once closed.
@@ -780,8 +775,6 @@ impl SsbhApp {
                     render_state.shared_data.database(),
                     &mut self.material_presets,
                     &self.default_presets,
-                    self.red_checkerboard,
-                    self.yellow_checkerboard,
                 );
                 let response = check_changes(&orginal_json, matl, response);
 
@@ -1310,18 +1303,16 @@ fn handle_message(
     selected_folder_index: usize,
     message: EditorMessage,
 ) {
-    match message {
-        crate::EditorMessage::SelectMesh {
+    if let crate::EditorMessage::SelectMesh {
+        mesh_object_name,
+        mesh_object_subindex,
+    } = message
+    {
+        model_actions.push_back(RenderAction::Model(RenderModelAction::SelectMesh {
+            model_index: selected_folder_index,
             mesh_object_name,
             mesh_object_subindex,
-        } => {
-            model_actions.push_back(RenderAction::Model(RenderModelAction::SelectMesh {
-                model_index: selected_folder_index,
-                mesh_object_name,
-                mesh_object_subindex,
-            }));
-        }
-        _ => (),
+        }));
     }
 }
 

@@ -14,7 +14,6 @@ use nutexb_wgpu::TextureRenderer;
 use ssbh_editor::{
     AnimationState, CameraState, RenderState, SwingState,
     app::{RenderAction, SsbhApp, UiState},
-    checkerboard_texture,
     material::load_material_presets,
     path::{PROJECT_DIR, presets_file},
     preferences::{AppPreferences, GraphicsBackend},
@@ -131,19 +130,6 @@ fn main() {
                 wgpu_state.target_format,
             );
 
-            let red_checkerboard = checkerboard_texture(
-                &wgpu_state.device,
-                &wgpu_state.queue,
-                &mut egui_renderer,
-                [255, 0, 0, 255],
-            );
-            let yellow_checkerboard = checkerboard_texture(
-                &wgpu_state.device,
-                &wgpu_state.queue,
-                &mut egui_renderer,
-                [255, 255, 0, 255],
-            );
-
             // TODO: What to use for the initial size?
             let scale_factor = ctx.pixels_per_point();
             let renderer = SsbhRenderer::new(
@@ -190,8 +176,6 @@ fn main() {
                 default_thumbnails,
                 release_info,
                 material_presets,
-                red_checkerboard,
-                yellow_checkerboard,
                 camera_state,
                 preferences,
             );
@@ -209,8 +193,6 @@ fn create_app(
     default_thumbnails: Vec<Thumbnail>,
     release_info: LatestReleaseInfo,
     material_presets: Vec<ssbh_data::matl_data::MatlEntryData>,
-    red_checkerboard: egui::TextureId,
-    yellow_checkerboard: egui::TextureId,
     camera_state: CameraState,
     preferences: AppPreferences,
 ) -> SsbhApp {
@@ -223,8 +205,6 @@ fn create_app(
         should_update_thumbnails: false,
         material_presets,
         default_presets: default_presets(),
-        red_checkerboard,
-        yellow_checkerboard,
         draw_bone_names: false,
         ui_state: UiState::default(),
         animation_state: AnimationState::default(),

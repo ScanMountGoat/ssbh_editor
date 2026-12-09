@@ -4,17 +4,9 @@ use tracing::Level;
 use tracing_subscriber::fmt::MakeWriter;
 
 // Store formatted log messages using the formatting from tracing_subscriber::fmt.
-#[derive(Clone)]
+#[derive(Clone, Default)]
 pub struct AppLogger {
     pub messages: Arc<Mutex<Vec<(tracing::Level, String)>>>,
-}
-
-impl AppLogger {
-    pub fn new() -> Self {
-        Self {
-            messages: Default::default(),
-        }
-    }
 }
 
 impl std::io::Write for AppLogger {

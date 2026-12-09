@@ -36,7 +36,7 @@ pub mod update;
 pub mod validation;
 pub mod widgets;
 
-pub static LOGGER: LazyLock<AppLogger> = LazyLock::new(|| AppLogger::new());
+pub static LOGGER: LazyLock<AppLogger> = LazyLock::new(AppLogger::default);
 
 pub static FONT_BYTES: LazyLock<Vec<u8>> =
     LazyLock::new(|| decompress_woff2(include_bytes!("fonts/NotoSansSC-Regular.woff2")).unwrap());
@@ -564,55 +564,6 @@ impl AnimationIndex {
             .get(self.folder_index)
             .and_then(|m| m.model.anims.get(self.anim_index))
     }
-}
-
-pub fn checkerboard_texture(
-    device: &wgpu::Device,
-    queue: &wgpu::Queue,
-    egui_renderer: &mut egui_wgpu::Renderer,
-    color: [u8; 4],
-) -> egui::TextureId {
-    let texture_size = wgpu::Extent3d {
-        width: 2,
-        height: 2,
-        depth_or_array_layers: 1,
-    };
-    let texture = device.create_texture(&wgpu::TextureDescriptor {
-        label: None,
-        size: texture_size,
-        mip_level_count: 1,
-        sample_count: 1,
-        dimension: wgpu::TextureDimension::D2,
-        format: wgpu::TextureFormat::Rgba8Unorm,
-        usage: wgpu::TextureUsages::COPY_SRC
-            | wgpu::TextureUsages::COPY_DST
-            | wgpu::TextureUsages::TEXTURE_BINDING,
-        view_formats: &[],
-    });
-    queue.write_texture(
-        wgpu::TexelCopyTextureInfo {
-            texture: &texture,
-            mip_level: 0,
-            origin: wgpu::Origin3d::ZERO,
-            aspect: wgpu::TextureAspect::All,
-        },
-        &[
-            0, 0, 0, 255, color[0], color[1], color[2], color[3], color[0], color[1], color[2],
-            color[3], 0, 0, 0, 255,
-        ],
-        wgpu::TexelCopyBufferLayout {
-            offset: 0,
-            bytes_per_row: Some(8),
-            rows_per_image: None,
-        },
-        texture_size,
-    );
-
-    egui_renderer.register_native_texture(
-        device,
-        &texture.create_view(&wgpu::TextureViewDescriptor::default()),
-        wgpu::FilterMode::Nearest,
-    )
 }
 
 fn horizontal_separator_empty(ui: &mut egui::Ui) {

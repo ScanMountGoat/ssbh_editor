@@ -3,7 +3,9 @@ use crate::{
     app::{
         FilterState, MatlEditorState, PresetMode, ShaderFinderState, UiState,
         display_validation_errors,
-        icon::{draggable_icon, github_button, warning_icon},
+        icon::{
+            draggable_icon, github_button, red_checkerboard, warning_icon, yellow_checkerboard,
+        },
         warning_icon_text,
     },
     horizontal_separator_empty,
@@ -64,8 +66,6 @@ pub fn matl_editor(
     shader_database: &ShaderDatabase,
     material_presets: &mut Vec<MatlEntryData>,
     default_presets: &[MatlEntryData],
-    red_checkerboard: egui::TextureId,
-    yellow_checkerboard: egui::TextureId,
 ) -> EditorResponse {
     let mut open = true;
     let mut saved = false;
@@ -133,8 +133,6 @@ pub fn matl_editor(
                                 folder_thumbnails,
                                 default_thumbnails,
                                 shader_database,
-                                red_checkerboard,
-                                yellow_checkerboard,
                                 state,
                                 &mut message,
                             );
@@ -234,8 +232,6 @@ pub fn preset_editor(
     user_presets: &mut Vec<MatlEntryData>,
     default_thumbnails: &[Thumbnail],
     shader_database: &ShaderDatabase,
-    red_checkerboard: egui::TextureId,
-    yellow_checkerboard: egui::TextureId,
 ) {
     Window::new("Material Preset Editor")
         .open(&mut ui_state.preset_editor_open)
@@ -273,8 +269,6 @@ pub fn preset_editor(
                                 &[],
                                 default_thumbnails,
                                 shader_database,
-                                red_checkerboard,
-                                yellow_checkerboard,
                                 &mut ui_state.preset_editor,
                                 &mut None,
                             );
@@ -450,8 +444,6 @@ fn edit_matl_entry(
     folder_thumbnails: &[Thumbnail],
     default_thumbnails: &[Thumbnail],
     shader_database: &ShaderDatabase,
-    red_checkerboard: egui::TextureId,
-    yellow_checkerboard: egui::TextureId,
     state: &mut MatlEditorState,
     message: &mut Option<EditorMessage>,
 ) {
@@ -484,8 +476,6 @@ fn edit_matl_entry(
         folder_thumbnails,
         default_thumbnails,
         shader_database,
-        red_checkerboard,
-        yellow_checkerboard,
     );
 }
 
@@ -1091,12 +1081,7 @@ fn edit_material_label(
     }
 }
 
-fn edit_shader_label(
-    ui: &mut Ui,
-    shader_label: &mut String,
-    is_valid: bool,
-    red_checkerboard: egui::TextureId,
-) {
+fn edit_shader_label(ui: &mut Ui, shader_label: &mut String, is_valid: bool) {
     if is_valid {
         ui.add_sized(
             egui::Vec2::new(ui.available_width(), 20.0),
@@ -1104,7 +1089,7 @@ fn edit_shader_label(
         );
     } else {
         ui.horizontal(|ui| {
-            ui.image(SizedTexture { id: red_checkerboard, size: egui::Vec2::new(16.0, 16.0) });
+            red_checkerboard(ui);
             ui.add_sized(
                 egui::Vec2::new(ui.available_width(), 20.0),
                 egui::TextEdit::singleline(shader_label).text_color(egui::Color32::RED),
@@ -1124,13 +1109,11 @@ fn edit_matl_entry_inner(
     texture_thumbnails: &[Thumbnail],
     default_thumbnails: &[Thumbnail],
     shader_database: &ShaderDatabase,
-    red_checkerboard: egui::TextureId,
-    yellow_checkerboard: egui::TextureId,
 ) {
     let program = shader_database.get(&entry.shader_label);
 
     ui.heading("Shader");
-    edit_shader(ui, entry, program, red_checkerboard);
+    edit_shader(ui, entry, program);
     horizontal_separator_empty(ui);
 
     // TODO: Add a button to open the mesh editor?
@@ -1146,10 +1129,7 @@ fn edit_matl_entry_inner(
 
     if !names.is_empty() {
         ui.horizontal(|ui| {
-            ui.image(SizedTexture {
-                id: yellow_checkerboard,
-                size: egui::Vec2::new(16.0, 16.0),
-            });
+            yellow_checkerboard(ui);
             ui.heading("Vertex Attribute Errors");
         });
         let mut text = format!(
@@ -1299,20 +1279,10 @@ fn edit_matl_entry_inner(
     }
 }
 
-fn edit_shader(
-    ui: &mut Ui,
-    entry: &mut MatlEntryData,
-    program: Option<&ShaderProgram>,
-    red_checkerboard: egui::TextureId,
-) {
+fn edit_shader(ui: &mut Ui, entry: &mut MatlEntryData, program: Option<&ShaderProgram>) {
     ui.horizontal(|ui| {
         ui.label("Shader Label");
-        edit_shader_label(
-            ui,
-            &mut entry.shader_label,
-            program.is_some(),
-            red_checkerboard,
-        );
+        edit_shader_label(ui, &mut entry.shader_label, program.is_some());
     });
 
     shader_grid(ui, entry, program);

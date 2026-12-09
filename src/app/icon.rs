@@ -1,4 +1,4 @@
-use egui::{ImageSource, Label, Response, RichText, Ui};
+use egui::{Color32, ImageSource, Label, Response, RichText, Ui};
 
 use crate::{
     app::{ERROR_COLOR, ICON_SIZE, ICON_TEXT_SIZE, WARNING_COLOR},
@@ -77,4 +77,20 @@ pub fn error_icon(ui: &mut Ui) -> Response {
     let text = RichText::new("⚠").strong().color(ERROR_COLOR);
     let label = Label::new(text.size(ICON_TEXT_SIZE));
     ui.add_sized([ICON_SIZE, ICON_SIZE], label)
+}
+
+pub fn red_checkerboard(ui: &mut Ui) -> Response {
+    ui.add(
+        egui::Image::new(egui::include_image!("../icons/checkerboard.svg"))
+            .tint(Color32::RED)
+            .fit_to_exact_size(egui::vec2(16.0, 16.0)),
+    )
+}
+
+pub fn yellow_checkerboard(ui: &mut Ui) -> Response {
+    ui.add(
+        egui::Image::new(egui::include_image!("../icons/checkerboard.svg"))
+            .tint(Color32::YELLOW)
+            .fit_to_exact_size(egui::vec2(16.0, 16.0)),
+    )
 }
