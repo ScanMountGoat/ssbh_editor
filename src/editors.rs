@@ -33,7 +33,6 @@ pub trait Editor {
         model: &mut ModelFolderState,
         open_file_index: &mut Option<usize>,
         state: &mut Self::EditorState,
-        dark_mode: bool,
     ) -> Option<EditorResponse>;
 
     fn set_changed(response: &EditorResponse, changed: &mut FileChanged, index: usize);
@@ -47,7 +46,6 @@ impl Editor for AdjData {
         model: &mut ModelFolderState,
         open_file_index: &mut Option<usize>,
         _: &mut Self::EditorState,
-        dark_mode: bool,
     ) -> Option<EditorResponse> {
         let (name, adj) = get_file_to_edit(&mut model.model.adjs, *open_file_index)?;
         let orginal_json = serde_json::to_string(adj).unwrap();
@@ -63,7 +61,6 @@ impl Editor for AdjData {
                 .get(open_file_index.as_ref()?)
                 .map(|e| e.as_slice())
                 .unwrap_or_default(),
-            dark_mode,
         );
         Some(check_changes(&orginal_json, adj, response))
     }
@@ -81,7 +78,6 @@ impl Editor for HlpbData {
         model: &mut ModelFolderState,
         open_file_index: &mut Option<usize>,
         state: &mut Self::EditorState,
-        dark_mode: bool,
     ) -> Option<EditorResponse> {
         let (name, hlpb) = get_file_to_edit(&mut model.model.hlpbs, *open_file_index)?;
         let orginal_json = serde_json::to_string(hlpb).unwrap();
@@ -92,7 +88,6 @@ impl Editor for HlpbData {
             hlpb,
             find_file(&model.model.skels, "model.nusktb"),
             state,
-            dark_mode,
         );
         Some(check_changes(&orginal_json, hlpb, response))
     }
@@ -110,11 +105,10 @@ impl Editor for SkelData {
         model: &mut ModelFolderState,
         open_file_index: &mut Option<usize>,
         state: &mut Self::EditorState,
-        dark_mode: bool,
     ) -> Option<EditorResponse> {
         let (name, skel) = get_file_to_edit(&mut model.model.skels, *open_file_index)?;
         let orginal_json = serde_json::to_string(skel).unwrap();
-        let response = skel_editor(ctx, &model.folder_path, name, skel, state, dark_mode);
+        let response = skel_editor(ctx, &model.folder_path, name, skel, state);
         Some(check_changes(&orginal_json, skel, response))
     }
 
@@ -131,11 +125,10 @@ impl Editor for AnimData {
         model: &mut ModelFolderState,
         open_file_index: &mut Option<usize>,
         state: &mut Self::EditorState,
-        dark_mode: bool,
     ) -> Option<EditorResponse> {
         let (name, anim) = get_file_to_edit(&mut model.model.anims, *open_file_index)?;
         let orginal_json = serde_json::to_string(anim).unwrap();
-        let response = anim_editor(ctx, &model.folder_path, name, anim, state, dark_mode);
+        let response = anim_editor(ctx, &model.folder_path, name, anim, state);
         Some(check_changes(&orginal_json, anim, response))
     }
 
@@ -152,7 +145,6 @@ impl Editor for MeshExData {
         model: &mut ModelFolderState,
         open_file_index: &mut Option<usize>,
         _: &mut Self::EditorState,
-        dark_mode: bool,
     ) -> Option<EditorResponse> {
         let (name, meshex) = get_file_to_edit(&mut model.model.meshexes, *open_file_index)?;
         let orginal_json = serde_json::to_string(meshex).unwrap();
@@ -162,7 +154,6 @@ impl Editor for MeshExData {
             name,
             meshex,
             find_file(&model.model.meshes, "model.numshb"),
-            dark_mode,
         );
         Some(check_changes(&orginal_json, meshex, response))
     }
@@ -180,7 +171,6 @@ impl Editor for MeshData {
         model: &mut ModelFolderState,
         open_file_index: &mut Option<usize>,
         state: &mut Self::EditorState,
-        dark_mode: bool,
     ) -> Option<EditorResponse> {
         let (name, mesh) = get_file_to_edit(&mut model.model.meshes, *open_file_index)?;
         let orginal_json = serde_json::to_string(mesh).unwrap();
@@ -197,7 +187,6 @@ impl Editor for MeshData {
                 .map(|e| e.as_slice())
                 .unwrap_or_default(),
             state,
-            dark_mode,
         );
         Some(check_changes(&orginal_json, mesh, response))
     }
@@ -214,7 +203,6 @@ impl Editor for ModlData {
         model: &mut ModelFolderState,
         open_file_index: &mut Option<usize>,
         state: &mut Self::EditorState,
-        dark_mode: bool,
     ) -> Option<EditorResponse> {
         let (name, modl) = get_file_to_edit(&mut model.model.modls, *open_file_index)?;
         let orginal_json = serde_json::to_string(modl).unwrap();
@@ -232,7 +220,6 @@ impl Editor for ModlData {
                 .map(|e| e.as_slice())
                 .unwrap_or_default(),
             state,
-            dark_mode,
         );
         Some(check_changes(&orginal_json, modl, response))
     }

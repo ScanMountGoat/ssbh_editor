@@ -15,7 +15,6 @@ pub fn adj_editor(
     adj: &mut AdjData,
     mesh: Option<&MeshData>,
     validation_errors: &[AdjValidationError],
-    dark_mode: bool,
 ) -> EditorResponse {
     let mut open = true;
     let mut changed = false;
@@ -38,7 +37,7 @@ pub fn adj_editor(
                 });
 
                 ui.menu_button("Help", |ui| {
-                    if github_button(ui, "Adj Editor Wiki", dark_mode).clicked() {
+                    if github_button(ui, "Adj Editor Wiki").clicked() {
                         let link = "https://github.com/ScanMountGoat/ssbh_editor/wiki/Adj-Editor";
                         if let Err(e) = open::that(link) {
                             error!("Failed to open {link}: {e}");

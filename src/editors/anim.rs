@@ -21,7 +21,6 @@ pub fn anim_editor(
     file_name: &str,
     anim: &mut AnimData,
     state: &mut AnimEditorState,
-    dark_mode: bool,
 ) -> EditorResponse {
     let mut open = true;
     let mut saved = false;
@@ -45,7 +44,7 @@ pub fn anim_editor(
                 });
 
                 ui.menu_button("Help", |ui| {
-                    if github_button(ui, "Anim Editor Wiki", dark_mode).clicked() {
+                    if github_button(ui, "Anim Editor Wiki").clicked() {
                         let link = "https://github.com/ScanMountGoat/ssbh_editor/wiki/Anim-Editor";
                         if let Err(e) = open::that(link) {
                             error!("Failed to open {link}: {e}");

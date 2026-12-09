@@ -15,7 +15,6 @@ pub fn render_settings_window(
     open: &mut bool,
     draw_bone_names: &mut bool,
     enable_helper_bones: &mut bool,
-    dark_mode: bool,
 ) {
     egui::Window::new("Render Settings")
         .open(open)
@@ -23,7 +22,7 @@ pub fn render_settings_window(
         .show(ctx, |ui| {
             egui::MenuBar::new().ui(ui, |ui| {
                 ui.menu_button("Help", |ui| {
-                    if github_button(ui, "Render Settings Wiki", dark_mode).clicked() {
+                    if github_button(ui, "Render Settings Wiki").clicked() {
                         let link =
                             "https://github.com/ScanMountGoat/ssbh_editor/wiki/Render-Settings";
                         if let Err(e) = open::that(link) {

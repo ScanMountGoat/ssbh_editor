@@ -26,7 +26,6 @@ pub fn modl_editor(
     matl: Option<&MatlData>,
     validation_errors: &[ModlValidationError],
     state: &mut ModlEditorState,
-    dark_mode: bool,
 ) -> EditorResponse {
     let mut open = true;
     let mut saved = false;
@@ -57,7 +56,7 @@ pub fn modl_editor(
                 });
 
                 ui.menu_button("Help", |ui| {
-                    if github_button(ui, "Modl Editor Wiki", dark_mode).clicked() {
+                    if github_button(ui, "Modl Editor Wiki").clicked() {
                         let link = "https://github.com/ScanMountGoat/ssbh_editor/wiki/Modl-Editor";
                         if let Err(e) = open::that(link) {
                             error!("Failed to open {link}: {e}");
@@ -81,15 +80,9 @@ pub fn modl_editor(
             });
 
             match state.editor_tab {
-                ModlEditorTab::Assignments => edit_modl_entries(
-                    ui,
-                    modl,
-                    mesh,
-                    matl,
-                    validation_errors,
-                    dark_mode,
-                    &mut message,
-                ),
+                ModlEditorTab::Assignments => {
+                    edit_modl_entries(ui, modl, mesh, matl, validation_errors, &mut message)
+                }
                 ModlEditorTab::Files => edit_modl_file_names(ui, modl),
             }
         });
@@ -137,7 +130,6 @@ fn edit_modl_entries(
     mesh: Option<&MeshData>,
     matl: Option<&MatlData>,
     validation_errors: &[ModlValidationError],
-    dark_mode: bool,
     message: &mut Option<EditorMessage>,
 ) {
     if let Some(mesh) = mesh {
@@ -195,7 +187,7 @@ fn edit_modl_entries(
                             iter.next(ui, id, i, false, |ui, item_handle| {
                                 let response = item_handle.ui(ui, |ui, handle, _state| {
                                     handle.ui(ui, |ui| {
-                                        draggable_icon(ui, dark_mode);
+                                        draggable_icon(ui);
                                     });
                                 });
 

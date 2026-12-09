@@ -35,7 +35,6 @@ pub fn mesh_editor(
     skel: Option<&SkelData>,
     validation_errors: &[MeshValidationError],
     state: &mut MeshEditorState,
-    dark_mode: bool,
 ) -> EditorResponse {
     let mut open = true;
     let mut saved = false;
@@ -77,7 +76,7 @@ pub fn mesh_editor(
                 });
 
                 ui.menu_button("Help", |ui| {
-                    if github_button(ui, "Mesh Editor Wiki", dark_mode).clicked() {
+                    if github_button(ui, "Mesh Editor Wiki").clicked() {
                         let link = "https://github.com/ScanMountGoat/ssbh_editor/wiki/Mesh-Editor";
                         if let Err(e) = open::that(link) {
                             error!("Failed to open {link}: {e}");
@@ -97,7 +96,6 @@ pub fn mesh_editor(
                                 ui,
                                 mesh,
                                 validation_errors,
-                                dark_mode,
                                 &mut message,
                                 state,
                             );
@@ -132,7 +130,6 @@ fn select_mesh_object_dnd(
     ui: &mut Ui,
     mesh: &mut MeshData,
     validation_errors: &[MeshValidationError],
-    dark_mode: bool,
     message: &mut Option<EditorMessage>,
     state: &mut MeshEditorState,
 ) {
@@ -147,7 +144,7 @@ fn select_mesh_object_dnd(
         |ui, item_index, handle, _| {
             ui.horizontal(|ui| {
                 handle.ui(ui, |ui| {
-                    draggable_icon(ui, dark_mode);
+                    draggable_icon(ui);
                 });
 
                 let mesh_object = &mut mesh.objects[*item_index];

@@ -11,7 +11,6 @@ pub fn camera_settings_window(
     open: &mut bool,
     camera_state: &mut CameraState,
     default_camera: &mut CameraValues,
-    dark_mode: bool,
 ) -> bool {
     let mut changed = false;
 
@@ -43,7 +42,7 @@ pub fn camera_settings_window(
                 });
 
                 ui.menu_button("Help", |ui| {
-                    if github_button(ui, "Camera Settings Wiki", dark_mode).clicked() {
+                    if github_button(ui, "Camera Settings Wiki").clicked() {
                         let link =
                             "https://github.com/ScanMountGoat/ssbh_editor/wiki/Camera-Settings";
                         if let Err(e) = open::that(link) {

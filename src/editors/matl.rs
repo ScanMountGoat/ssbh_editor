@@ -66,7 +66,6 @@ pub fn matl_editor(
     default_presets: &[MatlEntryData],
     red_checkerboard: egui::TextureId,
     yellow_checkerboard: egui::TextureId,
-    dark_mode: bool,
 ) -> EditorResponse {
     let mut open = true;
     let mut saved = false;
@@ -87,7 +86,6 @@ pub fn matl_editor(
                     material_presets,
                     folder_name,
                     file_name,
-                    dark_mode,
                 );
             });
 
@@ -97,13 +95,7 @@ pub fn matl_editor(
                     ScrollArea::vertical()
                         .auto_shrink([false; 2])
                         .show(ui, |ui| {
-                            select_material_dnd(
-                                &mut matl.entries,
-                                ui,
-                                dark_mode,
-                                validation_errors,
-                                state,
-                            );
+                            select_material_dnd(&mut matl.entries, ui, validation_errors, state);
                         });
                 });
 
@@ -162,7 +154,6 @@ pub fn matl_editor(
 fn select_material_dnd(
     entries: &mut Vec<MatlEntryData>,
     ui: &mut Ui,
-    dark_mode: bool,
     validation_errors: &[MatlValidationError],
     state: &mut MatlEditorState,
 ) {
@@ -178,7 +169,7 @@ fn select_material_dnd(
                 let entry = &entries[*item_index];
 
                 handle.ui(ui, |ui| {
-                    draggable_icon(ui, dark_mode);
+                    draggable_icon(ui);
                 });
 
                 // TODO: Avoid collect.
@@ -245,14 +236,13 @@ pub fn preset_editor(
     shader_database: &ShaderDatabase,
     red_checkerboard: egui::TextureId,
     yellow_checkerboard: egui::TextureId,
-    dark_mode: bool,
 ) {
     Window::new("Material Preset Editor")
         .open(&mut ui_state.preset_editor_open)
         .default_size(egui::Vec2::new(900.0, 900.0))
         .show(ctx, |ui| {
             Panel::top("matl_presets_top_panel").show(ui, |ui| {
-                presets_menu(ui, user_presets, dark_mode);
+                presets_menu(ui, user_presets);
             });
 
             Panel::left("matl_presets_left_panel")
@@ -261,13 +251,7 @@ pub fn preset_editor(
                     ScrollArea::vertical()
                         .auto_shrink([false; 2])
                         .show(ui, |ui| {
-                            select_material_dnd(
-                                user_presets,
-                                ui,
-                                dark_mode,
-                                &[],
-                                &mut ui_state.preset_editor,
-                            );
+                            select_material_dnd(user_presets, ui, &[], &mut ui_state.preset_editor);
                         });
                 });
 
@@ -300,7 +284,7 @@ pub fn preset_editor(
         });
 }
 
-fn presets_menu(ui: &mut Ui, user_presets: &mut Vec<MatlEntryData>, dark_mode: bool) {
+fn presets_menu(ui: &mut Ui, user_presets: &mut Vec<MatlEntryData>) {
     egui::MenuBar::new().ui(ui, |ui| {
         ui.menu_button("File", |ui| {
             if ui.button("Save").clicked() {
@@ -342,7 +326,7 @@ fn presets_menu(ui: &mut Ui, user_presets: &mut Vec<MatlEntryData>, dark_mode: b
                 remove_duplicates(user_presets);
             }
         });
-        help_menu(ui, dark_mode);
+        help_menu(ui);
     });
 }
 
@@ -958,7 +942,6 @@ fn menu_bar(
     material_presets: &mut Vec<MatlEntryData>,
     folder_name: &Path,
     file_name: &str,
-    dark_mode: bool,
 ) -> bool {
     let mut saved = false;
 
@@ -1051,15 +1034,15 @@ fn menu_bar(
             }
         });
 
-        help_menu(ui, dark_mode);
+        help_menu(ui);
     });
 
     saved
 }
 
-fn help_menu(ui: &mut Ui, dark_mode: bool) {
+fn help_menu(ui: &mut Ui) {
     ui.menu_button("Help", |ui| {
-        if github_button(ui, "Material Parameter Reference", dark_mode).clicked() {
+        if github_button(ui, "Material Parameter Reference").clicked() {
             let link = "https://github.com/ScanMountGoat/Smush-Material-Research/blob/master/Material%20Parameters.md";
             if let Err(open_err) = open::that(link) {
                 error!("Failed to open link ({link}). {open_err}");
@@ -1073,7 +1056,7 @@ fn help_menu(ui: &mut Ui, dark_mode: bool) {
             }
         }
 
-        if github_button(ui, "Matl Editor Wiki", dark_mode).clicked() {
+        if github_button(ui, "Matl Editor Wiki").clicked() {
             let link = "https://github.com/ScanMountGoat/ssbh_editor/wiki/Matl-Editor";
             if let Err(e) = open::that(link) {
                 error!("Failed to open {link}: {e}");

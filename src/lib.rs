@@ -1,13 +1,8 @@
 use app::{RenderAction, RenderModelAction, StageLightingState};
-use egui::{
-    Color32, CornerRadius, FontFamily, FontId, Stroke, TextStyle, Visuals,
-    ecolor::linear_f32_from_gamma_u8,
-    style::{WidgetVisuals, Widgets},
-};
+use egui::ecolor::linear_f32_from_gamma_u8;
 use model_folder::ModelFolderState;
 use nutexb::NutexbFile;
 use nutexb_wgpu::TextureRenderer;
-use preferences::AppPreferences;
 use rfd::FileDialog;
 use serde::{Deserialize, Serialize};
 use ssbh_data::prelude::*;
@@ -16,9 +11,9 @@ use ssbh_wgpu::{
     SkinningSettings, SsbhRenderer, swing::SwingPrc,
 };
 use std::{
-    collections::{BTreeMap, HashSet, VecDeque},
+    collections::{HashSet, VecDeque},
     path::{Path, PathBuf},
-    sync::{Arc, LazyLock},
+    sync::LazyLock,
 };
 use thumbnail::Thumbnail;
 use tracing::error;
@@ -35,6 +30,7 @@ pub mod model_folder;
 pub mod path;
 pub mod preferences;
 pub mod presets;
+pub mod style;
 pub mod thumbnail;
 pub mod update;
 pub mod validation;
@@ -619,147 +615,6 @@ pub fn checkerboard_texture(
     )
 }
 
-pub fn default_fonts() -> egui::FontDefinitions {
-    // The default fonts don't have very good legibility on some displays.
-    // The default fonts also don't support Japanese or Chinese characters.
-    // These languages are required to display some user mods correctly.
-    let mut fonts = egui::FontDefinitions::default();
-
-    fonts.font_data.insert(
-        "noto".to_owned(),
-        Arc::new(egui::FontData::from_owned(FONT_BYTES.clone())),
-    );
-    // Use the same font for monospace for a consistent look for numeric digits
-    fonts
-        .families
-        .entry(FontFamily::Monospace)
-        .or_default()
-        .insert(0, "noto".to_owned());
-    fonts
-        .families
-        .entry(FontFamily::Proportional)
-        .or_default()
-        .insert(0, "noto".to_owned());
-
-    fonts
-}
-
-pub fn default_text_styles() -> BTreeMap<TextStyle, FontId> {
-    // Modified from the default theme.
-    let mut text_styles = BTreeMap::new();
-    text_styles.insert(TextStyle::Small, FontId::new(9.0, FontFamily::Proportional));
-    text_styles.insert(TextStyle::Body, FontId::new(12.5, FontFamily::Proportional));
-    text_styles.insert(
-        TextStyle::Button,
-        FontId::new(12.5, FontFamily::Proportional),
-    );
-    text_styles.insert(
-        TextStyle::Heading,
-        FontId::new(18.0, FontFamily::Proportional),
-    );
-    // Use a consistent font for sliders and drag values.
-    text_styles.insert(
-        TextStyle::Monospace,
-        FontId::new(12.5, FontFamily::Proportional),
-    );
-    text_styles
-}
-
-const TEXT_COLOR_DARK: Color32 = Color32::from_gray(200);
-const TEXT_COLOR_LIGHT: Color32 = Color32::from_gray(40);
-
-pub fn widgets_dark() -> Widgets {
-    // Modified from the default theme to have higher text contrast.
-    Widgets {
-        noninteractive: WidgetVisuals {
-            weak_bg_fill: Color32::from_gray(27),
-            bg_fill: Color32::from_gray(27),
-            bg_stroke: Stroke::new(1.0f32, Color32::from_gray(60)), // separators, indentation lines, windows outlines
-            fg_stroke: Stroke::new(1.0f32, TEXT_COLOR_DARK),        // normal text color
-            corner_radius: CornerRadius::same(2),
-            expansion: 0.0,
-        },
-        inactive: WidgetVisuals {
-            weak_bg_fill: Color32::from_gray(60), // button background
-            bg_fill: Color32::from_gray(60),      // checkbox background
-            bg_stroke: Default::default(),
-            fg_stroke: Stroke::new(1.0f32, TEXT_COLOR_DARK), // button text
-            corner_radius: CornerRadius::same(2),
-            expansion: 0.0,
-        },
-        hovered: WidgetVisuals {
-            weak_bg_fill: Color32::from_gray(70),
-            bg_fill: Color32::from_gray(70),
-            bg_stroke: Stroke::new(1.0f32, Color32::from_gray(150)), // e.g. hover over window edge or button
-            fg_stroke: Stroke::new(1.5f32, Color32::from_gray(255)),
-            corner_radius: CornerRadius::same(3),
-            expansion: 1.0,
-        },
-        active: WidgetVisuals {
-            weak_bg_fill: Color32::from_gray(55),
-            bg_fill: Color32::from_gray(55),
-            bg_stroke: Stroke::new(1.0f32, Color32::from_gray(255)),
-            fg_stroke: Stroke::new(2.0f32, Color32::from_gray(255)),
-            corner_radius: CornerRadius::same(2),
-            expansion: 1.0,
-        },
-        open: WidgetVisuals {
-            weak_bg_fill: Color32::from_gray(27),
-            bg_fill: Color32::from_gray(27),
-            bg_stroke: Stroke::new(1.0f32, Color32::from_gray(60)),
-            fg_stroke: Stroke::new(1.0f32, TEXT_COLOR_DARK),
-            corner_radius: CornerRadius::same(2),
-            expansion: 0.0,
-        },
-    }
-}
-
-pub fn widgets_light() -> Widgets {
-    // TODO: Make it more obvious when a label is hovered.
-    Widgets {
-        noninteractive: WidgetVisuals {
-            weak_bg_fill: Color32::from_gray(248),
-            bg_fill: Color32::from_gray(248),
-            bg_stroke: Stroke::new(1.0f32, Color32::from_gray(190)), // separators, indentation lines, windows outlines
-            fg_stroke: Stroke::new(1.0f32, TEXT_COLOR_LIGHT),        // normal text color
-            corner_radius: CornerRadius::same(2),
-            expansion: 0.0,
-        },
-        inactive: WidgetVisuals {
-            weak_bg_fill: Color32::from_gray(230), // button background
-            bg_fill: Color32::from_gray(230),      // checkbox background
-            bg_stroke: Default::default(),
-            fg_stroke: Stroke::new(1.0f32, TEXT_COLOR_LIGHT), // button text
-            corner_radius: CornerRadius::same(2),
-            expansion: 0.0,
-        },
-        hovered: WidgetVisuals {
-            weak_bg_fill: Color32::from_gray(220),
-            bg_fill: Color32::from_gray(220),
-            bg_stroke: Stroke::new(1.0f32, Color32::from_gray(105)), // e.g. hover over window edge or button
-            fg_stroke: Stroke::new(1.5f32, Color32::BLACK),
-            corner_radius: CornerRadius::same(3),
-            expansion: 1.0,
-        },
-        active: WidgetVisuals {
-            weak_bg_fill: Color32::from_gray(165),
-            bg_fill: Color32::from_gray(165),
-            bg_stroke: Stroke::new(1.0f32, Color32::BLACK),
-            fg_stroke: Stroke::new(2.0f32, Color32::BLACK),
-            corner_radius: CornerRadius::same(2),
-            expansion: 1.0,
-        },
-        open: WidgetVisuals {
-            weak_bg_fill: Color32::from_gray(220),
-            bg_fill: Color32::from_gray(220),
-            bg_stroke: Stroke::new(1.0f32, Color32::from_gray(160)),
-            fg_stroke: Stroke::new(1.0f32, TEXT_COLOR_LIGHT),
-            corner_radius: CornerRadius::same(2),
-            expansion: 0.0,
-        },
-    }
-}
-
 fn horizontal_separator_empty(ui: &mut egui::Ui) {
     let available_space = ui.available_size_before_wrap();
     ui.allocate_space(egui::vec2(available_space.x, 6.0));
@@ -894,19 +749,5 @@ fn save_file_as<T: SsbhData>(
         }
     } else {
         false
-    }
-}
-
-pub fn update_color_theme(preferences: &AppPreferences, ctx: &egui::Context) {
-    if preferences.dark_mode {
-        ctx.set_visuals(Visuals {
-            widgets: widgets_dark(),
-            ..Default::default()
-        });
-    } else {
-        ctx.set_visuals(Visuals {
-            widgets: widgets_light(),
-            ..Visuals::light()
-        });
     }
 }

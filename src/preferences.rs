@@ -1,4 +1,4 @@
-use crate::{CameraValues, path::preferences_file, widgets_dark};
+use crate::{CameraValues, path::preferences_file, style::widgets_dark};
 use serde::{Deserialize, Serialize};
 use strum::{Display, EnumString, VariantNames};
 use tracing::error;
@@ -73,6 +73,7 @@ impl AppPreferences {
 
 impl Default for AppPreferences {
     fn default() -> Self {
+        // TODO: default to the system theme for dark mode and match viewport color to theme.
         let color = widgets_dark().noninteractive.bg_fill;
         Self {
             dark_mode: true,

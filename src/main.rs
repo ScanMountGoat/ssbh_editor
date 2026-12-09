@@ -14,14 +14,14 @@ use nutexb_wgpu::TextureRenderer;
 use ssbh_editor::{
     AnimationState, CameraState, RenderState, SwingState,
     app::{RenderAction, SsbhApp, UiState},
-    checkerboard_texture, default_fonts, default_text_styles,
+    checkerboard_texture,
     material::load_material_presets,
     path::{PROJECT_DIR, presets_file},
     preferences::{AppPreferences, GraphicsBackend},
     presets::default_presets,
+    style::{initialize_styles, update_color_theme},
     thumbnail::{Thumbnail, generate_default_thumbnails},
     update::{LatestReleaseInfo, check_for_updates},
-    update_color_theme, widgets_dark,
 };
 use ssbh_wgpu::{BoneNameRenderer, SsbhRenderer};
 use tracing::{error, level_filters::LevelFilter};
@@ -111,15 +111,7 @@ fn main() {
         Box::new(|cc| {
             let ctx = &cc.egui_ctx;
 
-            ctx.set_global_style(egui::style::Style {
-                text_styles: default_text_styles(),
-                visuals: egui::style::Visuals {
-                    widgets: widgets_dark(),
-                    ..Default::default()
-                },
-                ..Default::default()
-            });
-            ctx.set_fonts(default_fonts());
+            initialize_styles(ctx);
 
             egui_extras::install_image_loaders(ctx);
 

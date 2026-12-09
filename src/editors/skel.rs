@@ -21,7 +21,6 @@ pub fn skel_editor(
     file_name: &str,
     skel: &mut SkelData,
     state: &mut SkelEditorState,
-    dark_mode: bool,
 ) -> EditorResponse {
     let mut open = true;
     let mut saved = false;
@@ -71,7 +70,7 @@ pub fn skel_editor(
                 });
 
                 ui.menu_button("Help", |ui| {
-                    if github_button(ui, "Skel Editor Wiki", dark_mode).clicked() {
+                    if github_button(ui, "Skel Editor Wiki").clicked() {
                         let link = "https://github.com/ScanMountGoat/ssbh_editor/wiki/Skel-Editor";
                         if let Err(e) = open::that(link) {
                             error!("Failed to open {link}: {e}");
@@ -96,12 +95,8 @@ pub fn skel_editor(
             ScrollArea::vertical()
                 .auto_shrink([false; 2])
                 .show(ui, |ui| match state.mode {
-                    SkelMode::List => {
-                        edit_bones_list(ui, skel, dark_mode);
-                    }
-                    SkelMode::Hierarchy => {
-                        edit_bones_hierarchy(ui, skel);
-                    }
+                    SkelMode::List => edit_bones_list(ui, skel),
+                    SkelMode::Hierarchy => edit_bones_hierarchy(ui, skel),
                 });
         });
 
@@ -113,7 +108,7 @@ pub fn skel_editor(
     }
 }
 
-fn edit_bones_list(ui: &mut egui::Ui, skel: &mut SkelData, dark_mode: bool) {
+fn edit_bones_list(ui: &mut egui::Ui, skel: &mut SkelData) {
     // TODO: Do this without clone?
     let other_bones = skel.bones.clone();
 
@@ -148,7 +143,7 @@ fn edit_bones_list(ui: &mut egui::Ui, skel: &mut SkelData, dark_mode: bool) {
                     iter.next(ui, item_id, i, false, |ui, item_handle| {
                         let response = item_handle.ui(ui, |ui, handle, _state| {
                             handle.ui(ui, |ui| {
-                                draggable_icon(ui, dark_mode);
+                                draggable_icon(ui);
                             });
                         });
 
@@ -215,16 +210,12 @@ fn move_bone(from: usize, to: usize, bones: &[BoneData]) -> Vec<BoneData> {
         .collect()
 }
 
-fn edit_bones_hierarchy(ui: &mut egui::Ui, skel: &mut SkelData) -> bool {
-    let changed = false;
-
+fn edit_bones_hierarchy(ui: &mut egui::Ui, skel: &mut SkelData) {
     for (i, bone) in skel.bones.iter().enumerate() {
         if bone.parent_index.is_none() {
             display_bones_recursive(ui, i, &skel.bones);
         }
     }
-
-    changed
 }
 
 fn display_bones_recursive(ui: &mut egui::Ui, root_index: usize, bones: &[BoneData]) {

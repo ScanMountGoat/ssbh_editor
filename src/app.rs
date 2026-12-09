@@ -22,9 +22,9 @@ use crate::{
     model_folder::ModelFolderState,
     path::{folder_display_name, folder_editor_title},
     preferences::AppPreferences,
+    style::update_color_theme,
     thumbnail::generate_model_thumbnails,
     update::LatestReleaseInfo,
-    update_color_theme,
     widgets::*,
 };
 use egui::{
@@ -682,7 +682,6 @@ impl SsbhApp {
             &mut self.ui_state.render_settings_open,
             &mut self.draw_bone_names,
             &mut self.enable_helper_bones,
-            self.preferences.dark_mode,
         );
         if self.ui_state.render_settings_open {
             self.render_actions
@@ -694,7 +693,6 @@ impl SsbhApp {
             &mut self.ui_state.camera_settings_open,
             &mut self.camera_state,
             &mut self.preferences.default_camera,
-            self.preferences.dark_mode,
         ) {
             self.render_actions.push_back(RenderAction::UpdateCamera);
         }
@@ -737,7 +735,6 @@ impl SsbhApp {
             render_state.shared_data.database(),
             self.red_checkerboard,
             self.yellow_checkerboard,
-            self.preferences.dark_mode,
         );
 
         // Don't reopen the window once closed.
@@ -785,7 +782,6 @@ impl SsbhApp {
                     &self.default_presets,
                     self.red_checkerboard,
                     self.yellow_checkerboard,
-                    self.preferences.dark_mode,
                 );
                 let response = check_changes(&orginal_json, matl, response);
 
@@ -839,7 +835,6 @@ impl SsbhApp {
                 &mut self.ui_state.mesh_editor,
                 &mut self.render_actions,
                 folder_index,
-                self.preferences.dark_mode,
             ) {
                 // The mesh editor has no high frequency edits (sliders), so reload on any change.
                 self.render_actions
@@ -854,7 +849,6 @@ impl SsbhApp {
                 &mut self.ui_state.skel_editor,
                 &mut self.render_actions,
                 folder_index,
-                self.preferences.dark_mode,
             );
 
             if open_editor::<ModlData>(
@@ -864,7 +858,6 @@ impl SsbhApp {
                 &mut self.ui_state.modl_editor,
                 &mut self.render_actions,
                 folder_index,
-                self.preferences.dark_mode,
             ) {
                 // Perform a cheap clone to avoid lifetime issues.
                 if let Some(modl) = model.model.find_modl() {
@@ -885,7 +878,6 @@ impl SsbhApp {
                 &mut self.ui_state.hlpb_editor,
                 &mut self.render_actions,
                 folder_index,
-                self.preferences.dark_mode,
             ) {
                 // Reapply the animation constraints in the viewport.
                 self.animation_state.should_update_animations = true;
@@ -899,7 +891,6 @@ impl SsbhApp {
                 &mut (),
                 &mut self.render_actions,
                 folder_index,
-                self.preferences.dark_mode,
             );
 
             if open_editor::<AnimData>(
@@ -909,7 +900,6 @@ impl SsbhApp {
                 &mut self.ui_state.anim_editor,
                 &mut self.render_actions,
                 folder_index,
-                self.preferences.dark_mode,
             ) {
                 // Reapply the animations in the viewport.
                 self.animation_state.should_update_animations = true;
@@ -923,7 +913,6 @@ impl SsbhApp {
                 &mut (),
                 &mut self.render_actions,
                 folder_index,
-                self.preferences.dark_mode,
             ) {
                 // MeshEx settings require reloading the render model.
                 self.render_actions
@@ -939,7 +928,6 @@ impl SsbhApp {
                     &mut self.ui_state.nutexb,
                     nutexb,
                     &mut render_state.texture_render_settings,
-                    self.preferences.dark_mode,
                 )
             {
                 // Close the window.
@@ -999,13 +987,7 @@ impl SsbhApp {
                         .id_salt(format!("folder.{folder_index}"))
                         .default_open(true)
                         .show(ui, |ui| {
-                            show_folder_files(
-                                &mut self.ui_state,
-                                model,
-                                ui,
-                                folder_index,
-                                self.preferences.dark_mode,
-                            );
+                            show_folder_files(ui, model, &mut self.ui_state, folder_index);
                         })
                         .header_response
                         .on_hover_text(model.folder_path.to_string_lossy())
@@ -1301,9 +1283,8 @@ fn open_editor<T: Editor>(
     state: &mut T::EditorState,
     model_actions: &mut VecDeque<RenderAction>,
     selected_folder_index: usize,
-    dark_mode: bool,
 ) -> bool {
-    if let Some(response) = T::editor(ctx, model, open_file_index, state, dark_mode) {
+    if let Some(response) = T::editor(ctx, model, open_file_index, state) {
         if let Some(index) = open_file_index {
             T::set_changed(&response, &mut model.changed, *index);
 

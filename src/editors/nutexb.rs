@@ -15,7 +15,6 @@ pub fn nutexb_viewer(
     state: &mut NutexbViewerState,
     nutexb: &NutexbFile,
     settings: &mut RenderSettings,
-    dark_mode: bool,
 ) -> bool {
     let mut open = true;
     egui::Window::new(format!("Nutexb Viewer ({title})"))
@@ -24,7 +23,7 @@ pub fn nutexb_viewer(
         .show(ctx, |ui| {
             egui::MenuBar::new().ui(ui, |ui| {
                 ui.menu_button("Help", |ui| {
-                    if github_button(ui, "Nutexb Editor Wiki", dark_mode).clicked() {
+                    if github_button(ui, "Nutexb Editor Wiki").clicked() {
                         let link =
                             "https://github.com/ScanMountGoat/ssbh_editor/wiki/Nutexb-Editor";
                         if let Err(e) = open::that(link) {

@@ -12,11 +12,10 @@ use crate::{FileResult, ModelFolderState, validation::MatlValidationErrorKind};
 use egui::{Button, Response, RichText, Ui, load::SizedTexture};
 
 pub fn show_folder_files(
-    ui_state: &mut UiState,
-    model: &mut ModelFolderState,
     ui: &mut Ui,
+    model: &mut ModelFolderState,
+    ui_state: &mut UiState,
     folder_index: usize,
-    dark_mode: bool,
 ) {
     // Avoid a confusing missing file error for animation or texture folders.
     let is_model = model.is_model_folder();
@@ -33,7 +32,7 @@ pub fn show_folder_files(
         &mut ui_state.open_mesh,
         required_file("model.numshb"),
         &model.validation.mesh_errors,
-        |ui| mesh_icon(ui, dark_mode),
+        |ui| mesh_icon(ui),
     );
     list_files(
         ui,
@@ -44,7 +43,7 @@ pub fn show_folder_files(
         &mut ui_state.open_skel,
         required_file("model.nusktb"),
         &model.validation.skel_errors,
-        |ui| skel_icon(ui, dark_mode),
+        |ui| skel_icon(ui),
     );
     list_files(
         ui,
@@ -55,7 +54,7 @@ pub fn show_folder_files(
         &mut ui_state.open_hlpb,
         None,
         &model.validation.hlpb_errors,
-        |ui| hlpb_icon(ui, dark_mode),
+        |ui| hlpb_icon(ui),
     );
     list_files(
         ui,
@@ -66,7 +65,7 @@ pub fn show_folder_files(
         &mut ui_state.open_matl,
         required_file("model.numatb"),
         &model.validation.matl_errors,
-        |ui| matl_icon(ui, dark_mode),
+        |ui| matl_icon(ui),
     );
     list_files(
         ui,
@@ -77,7 +76,7 @@ pub fn show_folder_files(
         &mut ui_state.open_modl,
         required_file("model.numdlb"),
         &model.validation.modl_errors,
-        |ui| mesh_icon(ui, dark_mode),
+        |ui| mesh_icon(ui),
     );
     list_files(
         ui,
@@ -88,7 +87,7 @@ pub fn show_folder_files(
         &mut ui_state.open_adj,
         None,
         &model.validation.adj_errors,
-        |ui| adj_icon(ui, dark_mode),
+        |ui| adj_icon(ui),
     );
     list_files(
         ui,
@@ -99,7 +98,7 @@ pub fn show_folder_files(
         &mut ui_state.open_anim,
         None,
         &model.validation.anim_errors,
-        |ui| anim_icon(ui, dark_mode),
+        |ui| anim_icon(ui),
     );
     list_files(
         ui,
@@ -110,7 +109,7 @@ pub fn show_folder_files(
         &mut ui_state.open_meshex,
         None,
         &model.validation.meshex_errors,
-        |ui| mesh_icon(ui, dark_mode),
+        |ui| mesh_icon(ui),
     );
     // TODO: Modify this to use the same function as above.
     list_nutexb_files(

@@ -41,7 +41,7 @@ pub fn preferences_window(
                 });
 
                 ui.menu_button("Help", |ui| {
-                    if github_button(ui, "Preferences Wiki", preferences.dark_mode).clicked() {
+                    if github_button(ui, "Preferences Wiki").clicked() {
                         let link = "https://github.com/ScanMountGoat/ssbh_editor/wiki/Preferences";
                         if let Err(e) =
                             open::that(link).inspect_err(|e| error!("Failed to open {link}: {e}"))
@@ -55,6 +55,7 @@ pub fn preferences_window(
 
             changed |= edit_preferences(ui, preferences);
         });
+
     changed
 }
 

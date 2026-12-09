@@ -1,71 +1,55 @@
 use egui::{ImageSource, Label, Response, RichText, Ui};
 
 use crate::{
-    TEXT_COLOR_DARK, TEXT_COLOR_LIGHT,
     app::{ERROR_COLOR, ICON_SIZE, ICON_TEXT_SIZE, WARNING_COLOR},
+    style::text_color,
 };
 
 // All the icons are designed to render properly at 16x16 pixels.
-pub fn draggable_icon(ui: &mut Ui, dark_mode: bool) -> Response {
-    file_icon(
-        ui,
-        egui::include_image!("../icons/carbon_draggable.svg"),
-        dark_mode,
-    )
+pub fn draggable_icon(ui: &mut Ui) -> Response {
+    file_icon(ui, egui::include_image!("../icons/carbon_draggable.svg"))
 }
 
-pub fn mesh_icon(ui: &mut Ui, dark_mode: bool) -> Response {
-    file_icon(ui, egui::include_image!("../icons/mesh.svg"), dark_mode)
+pub fn mesh_icon(ui: &mut Ui) -> Response {
+    file_icon(ui, egui::include_image!("../icons/mesh.svg"))
 }
 
-pub fn matl_icon(ui: &mut Ui, dark_mode: bool) -> Response {
-    file_icon(ui, egui::include_image!("../icons/matl.svg"), dark_mode)
+pub fn matl_icon(ui: &mut Ui) -> Response {
+    file_icon(ui, egui::include_image!("../icons/matl.svg"))
 }
 
-pub fn adj_icon(ui: &mut Ui, dark_mode: bool) -> Response {
-    file_icon(ui, egui::include_image!("../icons/adj.svg"), dark_mode)
+pub fn adj_icon(ui: &mut Ui) -> Response {
+    file_icon(ui, egui::include_image!("../icons/adj.svg"))
 }
 
-pub fn anim_icon(ui: &mut Ui, dark_mode: bool) -> Response {
-    file_icon(ui, egui::include_image!("../icons/anim.svg"), dark_mode)
+pub fn anim_icon(ui: &mut Ui) -> Response {
+    file_icon(ui, egui::include_image!("../icons/anim.svg"))
 }
 
-pub fn skel_icon(ui: &mut Ui, dark_mode: bool) -> Response {
-    file_icon(ui, egui::include_image!("../icons/skel.svg"), dark_mode)
+pub fn skel_icon(ui: &mut Ui) -> Response {
+    file_icon(ui, egui::include_image!("../icons/skel.svg"))
 }
 
-pub fn hlpb_icon(ui: &mut Ui, dark_mode: bool) -> Response {
-    file_icon(ui, egui::include_image!("../icons/hlpb.svg"), dark_mode)
+pub fn hlpb_icon(ui: &mut Ui) -> Response {
+    file_icon(ui, egui::include_image!("../icons/hlpb.svg"))
 }
 
-fn file_icon(ui: &mut Ui, image: ImageSource, dark_mode: bool) -> Response {
-    let tint = if dark_mode {
-        TEXT_COLOR_DARK
-    } else {
-        TEXT_COLOR_LIGHT
-    };
-
+fn file_icon(ui: &mut Ui, image: ImageSource) -> Response {
     ui.add(
         egui::Image::new(image)
-            .tint(tint)
+            .tint(text_color(ui))
             .fit_to_exact_size(egui::vec2(16.0, 16.0)),
     )
 }
 
-pub fn github_button(ui: &mut Ui, text: &str, dark_mode: bool) -> Response {
-    let tint = if dark_mode {
-        TEXT_COLOR_DARK
-    } else {
-        TEXT_COLOR_LIGHT
-    };
-
+pub fn github_button(ui: &mut Ui, text: &str) -> Response {
     // https://brand.github.com/foundations/logo
     ui.add(
         egui::Button::image_and_text(
             egui::Image::new(egui::include_image!(
                 "../icons/GitHub_Invertocat_White_Clearspace.svg"
             ))
-            .tint(tint),
+            .tint(text_color(ui)),
             text,
         )
         .wrap_mode(egui::TextWrapMode::Extend),
