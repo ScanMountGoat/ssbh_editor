@@ -70,6 +70,12 @@ fn edit_preferences(ui: &mut Ui, preferences: &mut AppPreferences) -> bool {
             .color_edit_button_srgb(&mut preferences.viewport_color)
             .changed();
         ui.label("Viewport Background");
+
+        if ui.button("Match Theme").clicked() {
+            let color = ui.style().noninteractive().bg_fill;
+            preferences.viewport_color = [color.r(), color.g(), color.b()];
+            changed = true;
+        }
     });
     changed |= ui
         .checkbox(
