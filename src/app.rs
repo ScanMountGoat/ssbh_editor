@@ -15,7 +15,7 @@ use crate::{
     capture::{render_animation_to_gif, render_animation_to_image_sequence, render_screenshot},
     editors::{
         Editor, check_changes,
-        matl::{matl_editor, preset_editor},
+        matl::{matl_editor, presets::preset_editor},
         nutexb::nutexb_viewer,
     },
     load_model,
