@@ -9,7 +9,7 @@ use super::{
     warning_icon_text,
 };
 use crate::{FileResult, ModelFolderState, validation::MatlValidationErrorKind};
-use egui::{Button, Response, RichText, Ui, load::SizedTexture};
+use egui::{Button, Response, RichText, TextWrapMode, Ui, load::SizedTexture};
 
 pub fn show_folder_files(
     ui: &mut Ui,
@@ -158,7 +158,7 @@ fn list_nutexb_files(
             let response = if let Some(errors) = model.validation.nutexb_errors.get(&i) {
                 file_button_with_errors(ui, file, errors.iter())
             } else {
-                ui.button(file)
+                ui.add(Button::new(file).wrap_mode(TextWrapMode::Truncate))
             };
 
             if response.clicked() {
@@ -204,7 +204,7 @@ fn list_files<T, E: std::fmt::Display, F: Fn(&mut Ui) -> Response>(
                     let response = if let Some(errors) = validation_errors.get(&i) {
                         file_button_with_errors(ui, name, errors.iter())
                     } else {
-                        ui.button(name)
+                        ui.add(Button::new(name).wrap_mode(TextWrapMode::Truncate))
                     };
 
                     if response.clicked() {
@@ -247,7 +247,7 @@ where
     // TODO: Only color the icon itself?
     // TODO: Show top few errors and ... N others on hover?
     // TODO: Display the validation errors as a separate window on click?
-    ui.add(Button::new(warning_icon_text(name)))
+    ui.add(Button::new(warning_icon_text(name)).wrap_mode(TextWrapMode::Truncate))
         .on_hover_ui(|ui| {
             display_validation_errors(ui, validation_errors);
         })
@@ -256,7 +256,10 @@ where
 fn missing_file(ui: &mut Ui, name: &str) {
     ui.horizontal(|ui| {
         missing_icon(ui);
-        ui.add_enabled(false, Button::new(RichText::new(name).strikethrough()));
+        ui.add_enabled(
+            false,
+            Button::new(RichText::new(name).strikethrough()).wrap_mode(TextWrapMode::Truncate),
+        );
     })
     .response
     .on_hover_text(format!("Missing required file {name}."));
