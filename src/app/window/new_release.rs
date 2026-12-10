@@ -2,16 +2,17 @@ use egui::{CentralPanel, Context, Modal, Panel, ScrollArea, Sides};
 use egui_commonmark::{CommonMarkCache, CommonMarkViewer};
 use tracing::error;
 
-use crate::{horizontal_separator_empty, update::LatestReleaseInfo};
+use crate::{app::ReleaseWindowState, horizontal_separator_empty, update::LatestReleaseInfo};
 
 pub fn new_release_window(
     ctx: &Context,
     release_info: &mut LatestReleaseInfo,
+    state: &mut ReleaseWindowState,
     cache: &mut CommonMarkCache,
 ) {
     // The show update flag will be permanently false once closed.
     if let Some(new_release) = &release_info.new_release
-        && release_info.should_show_update
+        && state.should_show_update
     {
         let modal = Modal::new(egui::Id::unique("new_release_modal")).show(ctx, |ui| {
             Panel::bottom("new_release_bottom").show(ui, |ui| {
@@ -19,7 +20,7 @@ pub fn new_release_window(
                     ui,
                     |_| {},
                     |ui| {
-                        if let Some(version) = &release_info.installed_update_version {
+                        if let Some(version) = &state.installed_update_version {
                             if ui
                                 .button("Restart")
                                 .on_hover_text("Restart the newly updated application")
@@ -28,7 +29,7 @@ pub fn new_release_window(
                                 // TODO: restart with the open folders?
                                 let Err(e) = self_update::restart::restart();
                                 error!("Failed to restart after update: {e}");
-                                release_info.finished_update = false;
+                                state.finished_update = false;
                                 ui.close();
                             }
                             if ui
@@ -36,7 +37,7 @@ pub fn new_release_window(
                                 .on_hover_text("Close this window to restart manually later")
                                 .clicked()
                             {
-                                release_info.finished_update = false;
+                                state.finished_update = false;
                                 ui.close();
                             }
 
@@ -56,8 +57,8 @@ pub fn new_release_window(
                                     match update.update() {
                                         Ok(status) => {
                                             if status.is_updated() {
-                                                release_info.finished_update = true;
-                                                release_info.installed_update_version =
+                                                state.finished_update = true;
+                                                state.installed_update_version =
                                                     Some(status.version().to_string());
                                             }
                                         }
@@ -102,7 +103,7 @@ pub fn new_release_window(
         });
 
         if modal.should_close() {
-            release_info.should_show_update = false;
+            state.should_show_update = false;
         }
     }
 }

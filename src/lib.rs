@@ -31,6 +31,7 @@ pub mod path;
 pub mod preferences;
 pub mod presets;
 pub mod style;
+pub mod task;
 pub mod thumbnail;
 pub mod update;
 pub mod validation;

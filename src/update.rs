@@ -9,10 +9,6 @@ use tracing::error;
 #[derive(Default)]
 pub struct LatestReleaseInfo {
     pub new_release: Option<NewRelease>,
-    // TODO: Move to UI state.
-    pub should_show_update: bool,
-    pub finished_update: bool,
-    pub installed_update_version: Option<String>,
 }
 
 pub struct NewRelease {
@@ -58,13 +54,7 @@ pub fn check_for_updates() -> anyhow::Result<LatestReleaseInfo> {
     // TODO: Log instead.
     println!("Check for new release: {:?}", start.elapsed());
 
-    let should_show_update = new_release.is_some();
-    Ok(LatestReleaseInfo {
-        new_release,
-        should_show_update,
-        finished_update: false,
-        installed_update_version: None,
-    })
+    Ok(LatestReleaseInfo { new_release })
 }
 
 fn configure_update() -> Result<Update, anyhow::Error> {

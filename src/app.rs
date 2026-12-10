@@ -23,6 +23,7 @@ use crate::{
     path::{folder_display_name, folder_editor_title},
     preferences::AppPreferences,
     style::update_color_theme,
+    task::Task,
     thumbnail::generate_model_thumbnails,
     update::LatestReleaseInfo,
     widgets::*,
@@ -97,10 +98,12 @@ pub enum RenderModelAction {
 pub struct SsbhApp {
     pub render_actions: VecDeque<RenderAction>,
 
+    pub tasks: Tasks,
+
     pub should_update_thumbnails: bool,
     pub should_validate_models: bool,
 
-    pub release_info: LatestReleaseInfo,
+    pub release_info: Option<LatestReleaseInfo>,
 
     pub screenshot_to_render: Option<PathBuf>,
     pub animation_gif_to_render: Option<PathBuf>,
@@ -181,6 +184,15 @@ pub struct UiState {
     pub nutexb: NutexbViewerState,
     pub hlpb_editor: HlpbEditorState,
     pub mesh_editor: MeshEditorState,
+
+    pub release_window: ReleaseWindowState,
+}
+
+#[derive(Default)]
+pub struct ReleaseWindowState {
+    pub should_show_update: bool,
+    pub finished_update: bool,
+    pub installed_update_version: Option<String>,
 }
 
 pub struct NutexbViewerState {
@@ -229,6 +241,10 @@ pub struct MatlEditorState {
 
     pub shader_finder_window_open: bool,
     pub shader_finder: ShaderFinderState,
+}
+
+pub struct Tasks {
+    pub release_info_task: Task<LatestReleaseInfo>,
 }
 
 #[derive(PartialEq, Eq, Clone, Copy, Default)]
@@ -733,8 +749,15 @@ impl SsbhApp {
         );
 
         // Don't reopen the window once closed.
-        if self.release_info.should_show_update {
-            new_release_window(ctx, &mut self.release_info, &mut self.markdown_cache);
+        if let Some(info) = &mut self.release_info
+            && self.ui_state.release_window.should_show_update
+        {
+            new_release_window(
+                ctx,
+                info,
+                &mut self.ui_state.release_window,
+                &mut self.markdown_cache,
+            );
         }
     }
 
@@ -1132,12 +1155,22 @@ impl SsbhApp {
             )
         })
     }
+
+    fn poll_tasks(&mut self) {
+        if let Some(info) = self.tasks.release_info_task.poll() {
+            self.release_info = Some(info);
+            self.ui_state.release_window.should_show_update = true;
+        };
+    }
 }
 
 impl eframe::App for SsbhApp {
     // TODO: split into view and update functions to simplify render updates (elm/mvu).
     fn ui(&mut self, ui: &mut Ui, frame: &mut eframe::Frame) {
         let current_frame_start = std::time::Instant::now();
+
+        // Check all tasks for completion.
+        self.poll_tasks();
 
         let binding = frame.wgpu_render_state();
         let wgpu_state = binding.as_ref().unwrap();

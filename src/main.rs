@@ -13,12 +13,13 @@ use egui_wgpu::{WgpuConfiguration, WgpuSetup, WgpuSetupCreateNew};
 use nutexb_wgpu::TextureRenderer;
 use ssbh_editor::{
     AnimationState, CameraState, RenderState, SwingState,
-    app::{RenderAction, SsbhApp, UiState},
+    app::{RenderAction, SsbhApp, Tasks, UiState},
     material::load_material_presets,
     path::{PROJECT_DIR, presets_file},
     preferences::{AppPreferences, GraphicsBackend},
     presets::default_presets,
     style::{initialize_styles, update_color_theme},
+    task::Task,
     thumbnail::{Thumbnail, generate_default_thumbnails},
     update::{LatestReleaseInfo, check_for_updates},
 };
@@ -63,9 +64,11 @@ fn main() {
 
     create_app_data_directory();
 
-    let release_info = check_for_updates()
-        .inspect_err(|e| error!("Error checking for updates: {e}"))
-        .unwrap_or_default();
+    let release_info_task = Task::new(std::thread::spawn(|| {
+        check_for_updates()
+            .inspect_err(|e| error!("Error checking for updates: {e}"))
+            .unwrap_or_default()
+    }));
 
     let presets_file = presets_file();
     let material_presets = load_material_presets(presets_file);
@@ -174,7 +177,7 @@ fn main() {
 
             let app = create_app(
                 default_thumbnails,
-                release_info,
+                release_info_task,
                 material_presets,
                 camera_state,
                 preferences,
@@ -191,7 +194,7 @@ fn main() {
 // TODO: Make this a method.
 fn create_app(
     default_thumbnails: Vec<Thumbnail>,
-    release_info: LatestReleaseInfo,
+    release_info_task: Task<LatestReleaseInfo>,
     material_presets: Vec<ssbh_data::matl_data::MatlEntryData>,
     camera_state: CameraState,
     preferences: AppPreferences,
@@ -200,7 +203,8 @@ fn create_app(
         models: Vec::new(),
         default_thumbnails,
         render_actions: [RenderAction::UpdateClearColor].into(),
-        release_info,
+        tasks: Tasks { release_info_task },
+        release_info: None,
         should_validate_models: false,
         should_update_thumbnails: false,
         material_presets,
