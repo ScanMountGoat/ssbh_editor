@@ -44,37 +44,3 @@ impl<'a> MakeWriter<'a> for AppLogger {
         self.clone()
     }
 }
-
-// impl<S> Layer<S> for AppLogger
-// where
-//     S: Subscriber,
-//     S: for<'a> LookupSpan<'a>,
-// {
-//     fn on_event(&self, event: &Event<'_>, ctx: Context<'_, S>) {
-//         let level = *event.metadata().level();
-//         if level < Level::WARN {
-//             return;
-//         }
-
-//         let mut buf = String::new();
-//         let writer = Writer::new(&mut buf);
-
-//         DefaultFields::new().make_visitor(target)
-//         let test = ctx.field_format();
-//         if self
-//             .formatter
-//             .format_event(
-//                 &ctx.fmt_context(DefaultFields::default(), ()),
-//                 writer,
-//                 event,
-//             )
-//             .is_ok()
-//         {
-//             // Trim trailing newline added by formatting.
-//             let message = buf.trim_end_matches('\n').to_owned();
-//             if let Ok(mut guard) = self.messages.lock() {
-//                 guard.push((level, message));
-//             }
-//         }
-//     }
-// }

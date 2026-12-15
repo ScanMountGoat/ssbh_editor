@@ -25,11 +25,6 @@ pub fn check_for_updates() -> anyhow::Result<LatestReleaseInfo> {
     let (update, new_release_tag) = if update_guard.should_check()? {
         update_guard.record_check()?;
 
-        // TODO: set path in archives for binaries.
-        // TODO: make sure this resolves to the correct path for each platform
-        // TODO macos .app bundle
-
-        // TODO: configure this and test on platforms other than windows
         let update = configure_update()?;
 
         let tag = update
@@ -111,7 +106,7 @@ fn get_release_notes(current_tag: &str, new_tag: &str) -> Option<String> {
     changelog.get(start..end).map(|s| s.to_string())
 }
 
-fn get_changelog() -> reqwest::Result<String> {
+fn get_changelog() -> anyhow::Result<String> {
     let url = "https://raw.githubusercontent.com/ScanMountGoat/ssbh_editor/main/CHANGELOG.md";
-    reqwest::blocking::get(url)?.text()
+    reqwest::blocking::get(url)?.text().map_err(Into::into)
 }
