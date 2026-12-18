@@ -7,7 +7,10 @@ use crate::{
 
 // All the icons are designed to render properly at 16x16 pixels.
 pub fn draggable_icon(ui: &mut Ui) -> Response {
-    file_icon(ui, egui::include_image!("../icons/carbon_draggable.svg"))
+    file_icon(
+        ui,
+        egui::include_image!("../icons/grip-vertical-lucide.svg"),
+    )
 }
 
 pub fn mesh_icon(ui: &mut Ui) -> Response {
@@ -40,6 +43,12 @@ fn file_icon(ui: &mut Ui, image: ImageSource) -> Response {
             .tint(text_color(ui))
             .fit_to_exact_size(egui::vec2(16.0, 16.0)),
     )
+}
+
+pub fn folder_closed_icon<'a, 'b>(ui: &'a Ui) -> egui::Image<'b> {
+    egui::Image::new(egui::include_image!("../icons/folder-closed-lucide.svg"))
+        .tint(ui.visuals().text_color())
+        .fit_to_exact_size(egui::vec2(16.0, 16.0))
 }
 
 pub fn github_button(ui: &mut Ui, text: &str) -> Response {

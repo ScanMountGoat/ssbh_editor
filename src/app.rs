@@ -5,7 +5,7 @@ use crate::{
         anim_list::anim_list,
         animation_bar::display_animation_bar,
         file_list::show_folder_files,
-        icon::{error_icon, warning_icon},
+        icon::{error_icon, folder_closed_icon, warning_icon},
         menu::menu_bar,
         rendering::calculate_mvp,
         shortcut::format_shortcut,
@@ -29,7 +29,7 @@ use crate::{
     widgets::*,
 };
 use egui::{
-    Button, CentralPanel, CollapsingHeader, Context, Panel, Response, RichText, ScrollArea, Ui,
+    Button, CentralPanel, CollapsingHeader, Context, Id, Panel, Response, RichText, ScrollArea, Ui,
     collapsing_header::CollapsingState,
 };
 use egui_commonmark::CommonMarkCache;
@@ -999,7 +999,8 @@ impl SsbhApp {
                     .filter(|(_, model)| !model.model.is_empty())
                 {
                     // TODO: Use folder icons for open vs closed.
-                    CollapsingHeader::new(folder_display_name(model))
+                    // TODO: tint icon to match highlight color
+                    CollapsingHeader::new((folder_closed_icon(ui), folder_display_name(model)))
                         .id_salt(format!("folder.{folder_index}"))
                         .default_open(true)
                         .show(ui, |ui| {

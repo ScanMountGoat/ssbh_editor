@@ -9,13 +9,13 @@ description = "View, edit, and validate models for Smash Ultimate"
 anyhow = "1.0"
 approx = "0.5.1"
 directories = "6.0"
-eframe = "0.37.0"
-egui = { version = "0.37.0", features = ["monochrome_emoji_fonts"] }
-egui_commonmark = "0.26.0"
-egui_dnd = "0.18.0"
-egui_extras = { version = "0.37.0", features = ["svg"] }
-egui_plot = "0.38.0"
-egui-wgpu = "0.37.0"
+eframe = "0.38.0"
+egui = { version = "0.38.0", features = ["monochrome_emoji_fonts"] }
+egui_commonmark = "0.27.0"
+egui_dnd = "0.19.0"
+egui_extras = { version = "0.38.0", features = ["svg"] }
+egui_plot = "0.39.0"
+egui-wgpu = "0.38.0"
 futures = "0.3"
 futures-intrusive = "0.5.0" # TODO: Avoid these dependencies?
 glam = { version = "0.34.3", features = ["bytemuck", "serde"] }

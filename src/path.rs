@@ -45,8 +45,5 @@ pub fn folder_display_name(model: &ModelFolderState) -> String {
         .rev()
         .take(4)
         .fold(PathBuf::new(), |acc, x| Path::new(&x).join(acc));
-    let path = path.to_string_lossy();
-
-    // TODO: Change the icon when expanded.
-    format!("🗀 {path}")
+    path.to_string_lossy().to_string()
 }

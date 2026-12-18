@@ -81,3 +81,5 @@ SSBH Editor is designed for editing existing models from imports or in game. For
 - [egui](https://github.com/emilk/egui) - user interface
 - [ssbh_data](https://github.com/ultimate-research/ssbh_lib) - file formats
 - [ssbh_wgpu](https://github.com/ScanMountGoat/ssbh_wgpu) - model, animation, and texture rendering
+
+Icons ending in `-lucide` are from [Lucide](https://lucide.dev/). All other icons were made for this project.
