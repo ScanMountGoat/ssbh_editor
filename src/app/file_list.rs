@@ -11,6 +11,9 @@ use super::{
 use crate::{FileResult, ModelFolderState, validation::MatlValidationErrorKind};
 use egui::{Button, Response, RichText, TextWrapMode, Ui, load::SizedTexture};
 
+// Making this any smaller breaks centering likely due to padding.
+const ROW_HEIGHT: f32 = 22.0;
+
 pub fn show_folder_files(
     ui: &mut Ui,
     model: &mut ModelFolderState,
@@ -141,30 +144,33 @@ fn list_nutexb_files(
     }
 
     for (i, (file, _)) in model.model.nutexbs.iter().enumerate() {
-        ui.horizontal(|ui| {
-            if let Some((_, thumbnail, _)) =
-                model.thumbnails.iter().find(|(name, _, _)| name == file)
-            {
-                ui.image(SizedTexture {
-                    id: *thumbnail,
-                    size: egui::Vec2::new(ICON_SIZE, ICON_SIZE),
-                });
-            } else {
-                warning_icon(ui).on_hover_text(
-                    "Failed to generate GPU texture. Check the application log for details.",
-                );
-            }
+        ui.allocate_ui(egui::vec2(ui.available_width(), ROW_HEIGHT), |ui| {
+            ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                if let Some((_, thumbnail, _)) =
+                    model.thumbnails.iter().find(|(name, _, _)| name == file)
+                {
+                    // Size the textures to nearly match the file buttons.
+                    ui.image(SizedTexture {
+                        id: *thumbnail,
+                        size: egui::Vec2::new(20.0, 20.0),
+                    });
+                } else {
+                    warning_icon(ui).on_hover_text(
+                        "Failed to generate GPU texture. Check the application log for details.",
+                    );
+                }
 
-            let response = if let Some(errors) = model.validation.nutexb_errors.get(&i) {
-                file_button_with_errors(ui, file, errors.iter())
-            } else {
-                ui.add(Button::new(file).wrap_mode(TextWrapMode::Truncate))
-            };
+                let response = if let Some(errors) = model.validation.nutexb_errors.get(&i) {
+                    file_button_with_errors(ui, file, errors.iter())
+                } else {
+                    ui.add(Button::new(file).wrap_mode(TextWrapMode::Truncate))
+                };
 
-            if response.clicked() {
-                *selected_folder_index = Some(folder_index);
-                *selected_file_index = Some(i);
-            }
+                if response.clicked() {
+                    *selected_folder_index = Some(folder_index);
+                    *selected_file_index = Some(i);
+                }
+            });
         });
     }
 }
@@ -196,37 +202,39 @@ fn list_files<T, E: std::fmt::Display, F: Fn(&mut Ui) -> Response>(
 ) {
     // TODO: Should this be a grid instead?
     for (i, (name, file)) in files.iter().enumerate() {
-        ui.horizontal(|ui| {
-            match file {
-                Some(_) => {
-                    file_icon(ui);
+        ui.allocate_ui(egui::vec2(ui.available_width(), ROW_HEIGHT), |ui| {
+            ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                match file {
+                    Some(_) => {
+                        file_icon(ui);
 
-                    let response = if let Some(errors) = validation_errors.get(&i) {
-                        file_button_with_errors(ui, name, errors.iter())
-                    } else {
-                        ui.add(Button::new(name).wrap_mode(TextWrapMode::Truncate))
-                    };
+                        let response = if let Some(errors) = validation_errors.get(&i) {
+                            file_button_with_errors(ui, name, errors.iter())
+                        } else {
+                            ui.add(Button::new(name).wrap_mode(TextWrapMode::Truncate))
+                        };
 
-                    if response.clicked() {
-                        *selected_folder_index = Some(folder_index);
-                        *selected_file_index = Some(i);
+                        if response.clicked() {
+                            *selected_folder_index = Some(folder_index);
+                            *selected_file_index = Some(i);
+                        }
+
+                        // TODO: Investigate different ways of displaying this.
+                        if let Some(true) = changed.get(i) {
+                            ui.label("[Modified]");
+                        }
                     }
-
-                    // TODO: Investigate different ways of displaying this.
-                    if let Some(true) = changed.get(i) {
-                        ui.label("[Modified]");
+                    None => {
+                        // TODO: Investigate a cleaner way to summarize errors.
+                        // Don't show the full error for now to avoid showing lots of text.
+                        empty_icon(ui);
+                        ui.label(RichText::new("⚠ ".to_string() + name).color(ERROR_COLOR))
+                            .on_hover_text(format!(
+                                "Error reading {name}. Check the application logs for details."
+                            ));
                     }
                 }
-                None => {
-                    // TODO: Investigate a cleaner way to summarize errors.
-                    // Don't show the full error for now to avoid showing lots of text.
-                    empty_icon(ui);
-                    ui.label(RichText::new("⚠ ".to_string() + name).color(ERROR_COLOR))
-                        .on_hover_text(format!(
-                            "Error reading {name}. Check the application logs for details."
-                        ));
-                }
-            }
+            });
         });
     }
     if let Some(required_file) = required_file
