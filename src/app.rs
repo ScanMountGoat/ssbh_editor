@@ -1210,12 +1210,10 @@ impl eframe::App for SsbhApp {
         // Clear every frame so both sources can set is_selected to true.
         render_state.clear_selected_meshes();
 
-        // TODO: Rework these fields to use Option<T>.
-        let mask_model_index = self.ui_state.selected_folder_index.unwrap_or(0);
+        let mask_model_index = self.ui_state.selected_folder_index;
         render_state.model_render_options.mask_model_index = mask_model_index;
-        self.get_hovered_material_label(mask_model_index)
-            .unwrap_or("")
-            .clone_into(&mut render_state.model_render_options.mask_material_label);
+        render_state.model_render_options.mask_material_label =
+            mask_model_index.and_then(|i| self.get_hovered_material_label(i).map(Into::into));
 
         // TODO: Find a better way to clear this every frame.
         self.ui_state.matl_editor.hovered_material_index = None;

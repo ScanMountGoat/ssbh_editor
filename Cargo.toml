@@ -21,7 +21,7 @@ futures-intrusive = "0.5.0" # TODO: Avoid these dependencies?
 glam = { version = "0.34.3", features = ["bytemuck", "serde"] }
 image = { version = "0.25.1", default-features = false, features = ["png", "jpeg", "tiff", "bmp", "gif"] }
 nutexb = { git = "https://github.com/jam1garner/nutexb", rev = "7db7c08" }
-nutexb_wgpu = { git = "https://github.com/ScanMountGoat/ssbh_wgpu", rev = "9c73488" }
+nutexb_wgpu = { git = "https://github.com/ScanMountGoat/ssbh_wgpu", rev = "81980d0" }
 open = "5.2.0"
 pico-args = "0.5.0"
 reqwest = { version = "0.13.5", features = ["blocking"] }
@@ -31,7 +31,7 @@ semver = "1.0"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 ssbh_data = { git = "https://github.com/ultimate-research/ssbh_lib", rev = "142889a", features = ["strum", "serde"] }
-ssbh_wgpu = { git = "https://github.com/ScanMountGoat/ssbh_wgpu", rev = "9c73488" }
+ssbh_wgpu = { git = "https://github.com/ScanMountGoat/ssbh_wgpu", rev = "81980d0" }
 strip-ansi-escapes = "0.2.0"
 strum = "0.27.2"
 thiserror = "2.0"

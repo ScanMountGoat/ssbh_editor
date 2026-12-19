@@ -3321,7 +3321,7 @@ dependencies = [
 [[package]]
 name = "nutexb_wgpu"
 version = "0.1.0"
-source = "git+https://github.com/ScanMountGoat/ssbh_wgpu?rev=9c73488#9c734889e0a82b3051f922ddfcb86bc8ae583a1c"
+source = "git+https://github.com/ScanMountGoat/ssbh_wgpu?rev=81980d0#81980d0fa297fc3b879c44a0b9728a9f9c3cdfde"
 dependencies = [
  "bytemuck",
  "nutexb",
@@ -5235,7 +5235,7 @@ dependencies = [
 [[package]]
 name = "ssbh_wgpu"
 version = "0.1.0"
-source = "git+https://github.com/ScanMountGoat/ssbh_wgpu?rev=9c73488#9c734889e0a82b3051f922ddfcb86bc8ae583a1c"
+source = "git+https://github.com/ScanMountGoat/ssbh_wgpu?rev=81980d0#81980d0fa297fc3b879c44a0b9728a9f9c3cdfde"
 dependencies = [
  "aho-corasick",
  "bytemuck",
@@ -5250,7 +5250,6 @@ dependencies = [
  "nutexb_wgpu",
  "prc-rs",
  "rayon",
- "serde_json",
  "smol_str 0.3.7",
  "smush_shader",
  "ssbh_data",

@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 * Fixed an issue where SSBH Editor would not use the theme set in preferences when starting on a Windows system set to light mode.
+* Fixed an issue where the material highlight overlay in the viewport would render with z-fighting artifacts.
 
 ## 0.12.1 - 2026-12-07
 ### Fixed
@@ -330,7 +331,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 * Fixed an issue where some compressed UV transform animations failed to parse correctly.
-* Fixed the graph not showing all UV transform fields in the Anim Editor
+* Fixed the graph not showing all UV transform fields in the Anim Editor.
 
 ### 0.7.0 - 2022-11-24
 ### Added
