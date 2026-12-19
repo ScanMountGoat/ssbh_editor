@@ -42,14 +42,18 @@ fn file_icon(ui: &mut Ui, image: ImageSource) -> Response {
     ui.add(
         egui::Image::new(image)
             .tint(text_color(ui))
-            .fit_to_exact_size(egui::vec2(ICON_SIZE, ICON_SIZE)),
+            .fit_to_exact_size(egui::vec2(16.0, 16.0)),
     )
 }
 
-pub fn folder_closed_icon<'a, 'b>(ui: &'a Ui) -> egui::Image<'b> {
+pub fn folder_closed_icon() -> egui::Image<'static> {
+    // Modified from the original source to remove padding.
     egui::Image::new(egui::include_image!("../icons/folder-closed-lucide.svg"))
-        .tint(ui.visuals().text_color())
-        .fit_to_exact_size(egui::vec2(ICON_SIZE, ICON_SIZE))
+}
+
+pub fn folder_open_icon() -> egui::Image<'static> {
+    // Modified from the original source to remove padding.
+    egui::Image::new(egui::include_image!("../icons/folder-open-lucide.svg"))
 }
 
 pub fn github_button(ui: &mut Ui, text: &str) -> Response {

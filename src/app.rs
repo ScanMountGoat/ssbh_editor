@@ -5,7 +5,7 @@ use crate::{
         anim_list::anim_list,
         animation_bar::display_animation_bar,
         file_list::show_folder_files,
-        icon::{error_icon, folder_closed_icon, warning_icon},
+        icon::{error_icon, folder_closed_icon, folder_open_icon, warning_icon},
         menu::menu_bar,
         rendering::calculate_mvp,
         shortcut::format_shortcut,
@@ -29,8 +29,8 @@ use crate::{
     widgets::*,
 };
 use egui::{
-    Button, CentralPanel, CollapsingHeader, Context, Panel, Response, RichText, ScrollArea, Ui,
-    collapsing_header::CollapsingState,
+    Button, CentralPanel, CollapsingHeader, Context, Panel, Rect, Response, RichText, ScrollArea,
+    Ui, collapsing_header::CollapsingState,
 };
 use egui_commonmark::CommonMarkCache;
 use egui_wgpu::{CallbackResources, CallbackTrait, ScreenDescriptor};
@@ -998,9 +998,29 @@ impl SsbhApp {
                     .enumerate()
                     .filter(|(_, model)| !model.model.is_empty())
                 {
-                    // TODO: Use folder icons for open vs closed.
-                    // TODO: tint icon to match highlight color
-                    CollapsingHeader::new((folder_closed_icon(ui), folder_display_name(model)))
+                    // Create space for a larger than default icon.
+                    let icon_size = 20.0;
+                    ui.spacing_mut().icon_width = icon_size;
+                    ui.spacing_mut().icon_spacing = 8.0;
+                    ui.spacing_mut().indent = icon_size + ui.spacing().icon_spacing;
+
+                    CollapsingHeader::new(folder_display_name(model))
+                        .icon(move |ui, openness, response| {
+                            let image = if openness > 0.5 {
+                                folder_open_icon()
+                            } else {
+                                folder_closed_icon()
+                            };
+
+                            let rect = Rect::from_center_size(
+                                response.rect.center(),
+                                egui::vec2(icon_size, icon_size),
+                            );
+
+                            image
+                                .tint(ui.style().interact(response).text_color())
+                                .paint_at(ui, rect);
+                        })
                         .id_salt(format!("folder.{folder_index}"))
                         .default_open(true)
                         .show(ui, |ui| {
