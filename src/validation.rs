@@ -390,7 +390,7 @@ fn validate_required_attributes(
     // Both the modl and mesh should be present to determine material assignments.
     if let (Some((_, modl)), Some((mesh_index, mesh))) = (modl, mesh) {
         for (entry_index, entry) in matl.entries.iter().enumerate() {
-            if let Some(program) = shader_database.get(&entry.shader_label) {
+            if let Some(program) = shader_database.get_no_exprs(&entry.shader_label) {
                 for (i, o) in mesh.objects.iter().enumerate().filter(|(_, o)| {
                     modl.entries
                         .iter()
@@ -456,7 +456,7 @@ fn validate_shader_labels(
     shader_database: &ShaderDatabase,
 ) {
     for (entry_index, entry) in matl.entries.iter().enumerate() {
-        if shader_database.get(&entry.shader_label).is_none() {
+        if shader_database.get_no_exprs(&entry.shader_label).is_none() {
             let error = MatlValidationError {
                 entry_index,
                 kind: MatlValidationErrorKind::InvalidShaderLabel {
@@ -480,7 +480,7 @@ fn validate_premultiplied_blend(
     shader_database: &ShaderDatabase,
 ) {
     for (entry_index, entry) in matl.entries.iter().enumerate() {
-        if let Some(program) = shader_database.get(&entry.shader_label)
+        if let Some(program) = shader_database.get_no_exprs(&entry.shader_label)
             && let Some(blend_state) = entry.blend_states.first()
             && program.premultiplied
             && blend_state.data.source_color == BlendFactor::SourceAlpha

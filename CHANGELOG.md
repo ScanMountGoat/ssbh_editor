@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 * Improved centering and layout consistency for the file list and various icons.
 * Updated the appearance of various UI icons.
 * Changed the files list to show icons for open and closed folders.
+* Improved startup time.
 
 ### Fixed
 * Fixed an issue where SSBH Editor would not use the theme set in preferences when starting on a Windows system set to light mode.

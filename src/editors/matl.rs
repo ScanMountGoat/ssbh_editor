@@ -440,8 +440,8 @@ fn list_presets(
 ) {
     for (i, preset) in material_presets.iter().enumerate() {
         let response = ui.selectable_value(selected_index, i, &preset.material_label);
-        if let Some(program) = shader_database.get(&preset.shader_label) {
-            let tooltip = program_attributes(program);
+        if let Some(program) = shader_database.get_no_exprs(&preset.shader_label) {
+            let tooltip = program_attributes(&program);
             if !tooltip.is_empty() {
                 response.on_hover_text(tooltip);
             }
@@ -658,10 +658,10 @@ fn edit_matl_entry_inner(
     default_thumbnails: &[Thumbnail],
     shader_database: &ShaderDatabase,
 ) {
-    let program = shader_database.get(&entry.shader_label);
+    let program = shader_database.get_no_exprs(&entry.shader_label);
 
     ui.heading("Shader");
-    edit_shader(ui, entry, program);
+    edit_shader(ui, entry, program.as_ref());
     horizontal_separator_empty(ui);
 
     // TODO: Add a button to open the mesh editor?
@@ -692,10 +692,12 @@ fn edit_matl_entry_inner(
     ui.heading("Parameters");
 
     let missing_parameters = program
+        .as_ref()
         .map(|program| missing_parameters(entry, program))
         .unwrap_or_default();
 
     let unused_parameters = program
+        .as_ref()
         .map(|program| unused_parameters(entry, program))
         .unwrap_or_default();
 
@@ -750,7 +752,7 @@ fn edit_matl_entry_inner(
             ui,
             param,
             !unused_parameters.contains(&param.param_id),
-            program,
+            program.as_ref(),
         );
     }
     horizontal_separator_empty(ui);
@@ -780,7 +782,7 @@ fn edit_matl_entry_inner(
                 default_thumbnails,
                 !unused_parameters.contains(&param.param_id),
                 &errors,
-                program,
+                program.as_ref(),
             );
             ui.end_row();
         }

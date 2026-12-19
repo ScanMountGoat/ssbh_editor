@@ -29,11 +29,11 @@ pub fn shader_finder_window(
             Panel::bottom("shader_finder_bottom").show(ui, |ui| {
                 // TODO: Why does this not center vertically?
                 ui.centered_and_justified(|ui| {
-                    let shader = shader_database.get(&state.shader_finder.selected_shader);
+                    let shader = shader_database.get_no_exprs(&state.shader_finder.selected_shader);
                     if ui
                         .add_enabled(shader.is_some() && entry.is_some(), Button::new("Apply"))
                         .clicked()
-                        && let Some(shader) = shader
+                        && let Some(shader) = &shader
                         && let Some(entry) = entry
                     {
                         *entry = apply_shader(entry, &state.shader_finder.selected_shader, shader);
@@ -85,8 +85,8 @@ pub fn shader_finder_window(
 
             let filtered: Vec<_> = shader_database
                 .0
-                .programs
-                .iter()
+                .programs_no_exprs()
+                .into_iter()
                 .filter(|(_, shader)| should_include_shader(&state.shader_finder, shader))
                 .collect();
 
