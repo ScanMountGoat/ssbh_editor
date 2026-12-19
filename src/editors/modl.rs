@@ -10,7 +10,7 @@ use crate::{
     save_file, save_file_as,
     validation::{ModlValidationError, ModlValidationErrorKind},
 };
-use egui::{Grid, Label, RichText, ScrollArea, TextEdit};
+use egui::{Grid, Label, RichText, ScrollArea, TextEdit, TextWrapMode};
 use egui_dnd::dnd;
 
 use ssbh_data::{mesh_data::MeshObjectData, modl_data::ModlEntryData, prelude::*};
@@ -174,7 +174,7 @@ fn edit_modl_entries(
             let response = dnd(ui, egui::Id::unique("modl_dnd")).show_custom_vec(
                 &mut items,
                 |ui, items, iter| {
-                    Grid::new("skel_grid").num_columns(3).show(ui, |ui| {
+                    Grid::new("modl_grid").num_columns(3).show(ui, |ui| {
                         ui.label("");
                         ui.heading("Mesh Object");
                         ui.heading("Material");
@@ -185,10 +185,13 @@ fn edit_modl_entries(
                             let id = egui::Id::unique("modl").with(*item);
 
                             iter.next(ui, id, i, false, |ui, item_handle| {
-                                let response = item_handle.ui(ui, |ui, handle, _state| {
-                                    handle.ui(ui, |ui| {
-                                        draggable_icon(ui);
-                                    });
+                                // Make sure the icon fills the grid row to properly center.
+                                let response = ui.horizontal_centered(|ui| {
+                                    item_handle.ui(ui, |ui, handle, _state| {
+                                        handle.ui(ui, |ui| {
+                                            draggable_icon(ui);
+                                        });
+                                    })
                                 });
 
                                 // Check for assignment errors for the current entry.
@@ -246,7 +249,7 @@ fn edit_modl_entries(
                                     });
                                 }
 
-                                response
+                                response.inner
                             });
                         }
                     });
@@ -338,6 +341,7 @@ fn material_label_combo_box(
     };
     egui::ComboBox::from_id_salt(id)
         .selected_text(text)
+        .wrap_mode(TextWrapMode::Truncate)
         .width(ui.available_width())
         .show_ui(ui, |ui| {
             // TODO: Just use text boxes if the matl is missing?
@@ -346,5 +350,7 @@ fn material_label_combo_box(
                     ui.selectable_value(material_label, label.to_string(), label);
                 }
             }
-        });
+        })
+        .response
+        .on_hover_text(material_label.as_str());
 }

@@ -141,10 +141,13 @@ fn edit_bones_list(ui: &mut egui::Ui, skel: &mut SkelData) {
                     // iter.space_before(ui, item_id, space_content);
 
                     iter.next(ui, item_id, i, false, |ui, item_handle| {
-                        let response = item_handle.ui(ui, |ui, handle, _state| {
-                            handle.ui(ui, |ui| {
-                                draggable_icon(ui);
-                            });
+                        // Make sure the icon fills the grid row to properly center.
+                        let response = ui.horizontal_centered(|ui| {
+                            item_handle.ui(ui, |ui, handle, _state| {
+                                handle.ui(ui, |ui| {
+                                    draggable_icon(ui);
+                                });
+                            })
                         });
 
                         // TODO: Highlight the selected bone on hover.
@@ -179,7 +182,7 @@ fn edit_bones_list(ui: &mut egui::Ui, skel: &mut SkelData) {
 
                         ui.end_row();
 
-                        response
+                        response.inner
                     });
 
                     // iter.space_after(ui, item_id, space_content);

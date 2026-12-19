@@ -5,14 +5,15 @@ use crate::{
     style::text_color,
 };
 
-// All the icons are designed to render properly at 16x16 pixels.
 pub fn draggable_icon(ui: &mut Ui) -> Response {
-    file_icon(
-        ui,
-        egui::include_image!("../icons/grip-vertical-lucide.svg"),
+    ui.add(
+        egui::Image::new(egui::include_image!("../icons/grip-vertical-lucide.svg"))
+            .tint(text_color(ui))
+            .fit_to_exact_size(egui::vec2(20.0, 20.0)),
     )
 }
 
+// All the icons are designed to render properly at 16x16 pixels.
 pub fn mesh_icon(ui: &mut Ui) -> Response {
     file_icon(ui, egui::include_image!("../icons/mesh.svg"))
 }
@@ -41,7 +42,7 @@ fn file_icon(ui: &mut Ui, image: ImageSource) -> Response {
     ui.add(
         egui::Image::new(image)
             .tint(text_color(ui))
-            .fit_to_exact_size(egui::vec2(16.0, 16.0)),
+            .fit_to_exact_size(egui::vec2(ICON_SIZE, ICON_SIZE)),
     )
 }
 

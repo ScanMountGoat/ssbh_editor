@@ -142,51 +142,54 @@ fn select_mesh_object_dnd(
     let response = dnd(ui, egui::Id::unique("mesh_dnd")).show_vec(
         &mut item_indices,
         |ui, item_index, handle, _| {
-            ui.horizontal(|ui| {
-                handle.ui(ui, |ui| {
-                    draggable_icon(ui);
-                });
+            // Making this any smaller breaks centering likely due to padding.
+            let row_height = 22.0;
+            ui.allocate_ui(egui::vec2(ui.available_width(), row_height), |ui| {
+                ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                    handle.ui(ui, |ui| {
+                        draggable_icon(ui);
+                    });
+                    let mesh_object = &mut mesh.objects[*item_index];
 
-                let mesh_object = &mut mesh.objects[*item_index];
+                    // TODO: Avoid allocating here.
+                    let errors: Vec<_> = validation_errors
+                        .iter()
+                        .filter(|e| e.mesh_object_index == *item_index)
+                        .collect();
 
-                // TODO: Avoid allocating here.
-                let errors: Vec<_> = validation_errors
-                    .iter()
-                    .filter(|e| e.mesh_object_index == *item_index)
-                    .collect();
+                    let text = if !errors.is_empty() {
+                        warning_icon_text(&mesh_object.name)
+                    } else {
+                        RichText::new(&mesh_object.name)
+                    };
 
-                let text = if !errors.is_empty() {
-                    warning_icon_text(&mesh_object.name)
-                } else {
-                    RichText::new(&mesh_object.name)
-                };
+                    let header_response =
+                        ui.selectable_value(&mut state.selected_index, *item_index, text);
 
-                let header_response =
-                    ui.selectable_value(&mut state.selected_index, *item_index, text);
+                    header_response.context_menu(|ui| {
+                        if ui.button("Duplicate").clicked() {
+                            mesh_to_duplicate = Some(*item_index);
+                        }
 
-                header_response.context_menu(|ui| {
-                    if ui.button("Duplicate").clicked() {
-                        mesh_to_duplicate = Some(*item_index);
+                        if ui.button("Delete").clicked() {
+                            mesh_to_remove = Some(*item_index);
+                        }
+                    });
+
+                    // Outline the selected mesh in the viewport.
+                    if header_response.hovered() {
+                        *message = Some(EditorMessage::SelectMesh {
+                            mesh_object_name: mesh.objects[*item_index].name.clone(),
+                            mesh_object_subindex: mesh.objects[*item_index].subindex,
+                        });
                     }
 
-                    if ui.button("Delete").clicked() {
-                        mesh_to_remove = Some(*item_index);
+                    if !errors.is_empty() {
+                        header_response.on_hover_ui(|ui| {
+                            display_validation_errors(ui, errors.iter());
+                        });
                     }
                 });
-
-                // Outline the selected mesh in the viewport.
-                if header_response.hovered() {
-                    *message = Some(EditorMessage::SelectMesh {
-                        mesh_object_name: mesh.objects[*item_index].name.clone(),
-                        mesh_object_subindex: mesh.objects[*item_index].subindex,
-                    });
-                }
-
-                if !errors.is_empty() {
-                    header_response.on_hover_ui(|ui| {
-                        display_validation_errors(ui, errors.iter());
-                    });
-                }
             });
         },
     );

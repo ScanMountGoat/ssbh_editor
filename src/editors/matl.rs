@@ -164,50 +164,55 @@ fn select_material_dnd(
     let response = dnd(ui, egui::Id::unique("matl_dnd")).show_vec(
         &mut item_indices,
         |ui, item_index, handle, _| {
-            ui.horizontal(|ui| {
-                let entry = &entries[*item_index];
+            // Making this any smaller breaks centering likely due to padding.
+            let row_height = 22.0;
 
-                handle.ui(ui, |ui| {
-                    draggable_icon(ui);
-                });
+            ui.allocate_ui(egui::vec2(ui.available_width(), row_height), |ui| {
+                ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                    let entry = &entries[*item_index];
 
-                // TODO: Avoid collect.
-                let errors: Vec<_> = validation_errors
-                    .iter()
-                    .filter(|e| e.entry_index == *item_index)
-                    .collect();
-                let text = if !errors.is_empty() {
-                    warning_icon_text(&entry.material_label)
-                } else {
-                    RichText::new(&entry.material_label)
-                };
+                    handle.ui(ui, |ui| {
+                        draggable_icon(ui);
+                    });
 
-                // Wrap long material labels.
-                ui.style_mut().wrap_mode = Some(TextWrapMode::Wrap);
+                    // TODO: Avoid collect.
+                    let errors: Vec<_> = validation_errors
+                        .iter()
+                        .filter(|e| e.entry_index == *item_index)
+                        .collect();
+                    let text = if !errors.is_empty() {
+                        warning_icon_text(&entry.material_label)
+                    } else {
+                        RichText::new(&entry.material_label)
+                    };
 
-                let mut response =
-                    ui.selectable_label(state.selected_material_index == *item_index, text);
-                if response.clicked() {
-                    state.selected_material_index = *item_index;
-                }
+                    // Truncate long material labels.
+                    ui.style_mut().wrap_mode = Some(TextWrapMode::Truncate);
 
-                if !errors.is_empty() {
-                    response =
-                        response.on_hover_ui(|ui| display_validation_errors(ui, errors.iter()));
-                }
-
-                // TODO: This needs to be cleared every frame.
-                // TODO: Use a messages instead?
-                if response.hovered() {
-                    // Used for material mask rendering.
-                    state.hovered_material_index = Some(*item_index);
-                }
-
-                response.context_menu(|ui| {
-                    // TODO: Also add a menu option?
-                    if ui.button("Delete").clicked() {
-                        index_to_delete = Some(*item_index);
+                    let mut response =
+                        ui.selectable_label(state.selected_material_index == *item_index, text);
+                    if response.clicked() {
+                        state.selected_material_index = *item_index;
                     }
+
+                    if !errors.is_empty() {
+                        response =
+                            response.on_hover_ui(|ui| display_validation_errors(ui, errors.iter()));
+                    }
+
+                    // TODO: This needs to be cleared every frame.
+                    // TODO: Use a messages instead?
+                    if response.hovered() {
+                        // Used for material mask rendering.
+                        state.hovered_material_index = Some(*item_index);
+                    }
+
+                    response.context_menu(|ui| {
+                        // TODO: Also add a menu option?
+                        if ui.button("Delete").clicked() {
+                            index_to_delete = Some(*item_index);
+                        }
+                    });
                 });
             });
         },

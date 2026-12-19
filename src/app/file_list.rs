@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::{
-    ERROR_COLOR, ICON_SIZE, UiState, display_validation_errors,
+    ERROR_COLOR, UiState, display_validation_errors,
     icon::{
         adj_icon, anim_icon, empty_icon, hlpb_icon, matl_icon, mesh_icon, missing_icon, skel_icon,
         warning_icon,
