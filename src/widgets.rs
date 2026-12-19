@@ -73,7 +73,7 @@ impl<'a> Widget for EyeCheckBox<'a> {
 }
 
 fn eye_open_icon(ui: &Ui, rect: egui::Rect, visuals: &egui::style::WidgetVisuals) {
-    egui::Image::new(egui::include_image!("icons/eye_visibility_open.svg"))
+    egui::Image::new(egui::include_image!("icons/eye-lucide.svg"))
         .tint(visuals.text_color())
         .paint_at(ui, rect);
 }

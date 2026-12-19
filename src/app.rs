@@ -29,7 +29,7 @@ use crate::{
     widgets::*,
 };
 use egui::{
-    Button, CentralPanel, CollapsingHeader, Context, Id, Panel, Response, RichText, ScrollArea, Ui,
+    Button, CentralPanel, CollapsingHeader, Context, Panel, Response, RichText, ScrollArea, Ui,
     collapsing_header::CollapsingState,
 };
 use egui_commonmark::CommonMarkCache;
