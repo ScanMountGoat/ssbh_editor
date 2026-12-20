@@ -43,7 +43,7 @@ pub fn mesh_editor(
     let title = folder_editor_title(folder_name, file_name);
     egui::Window::new(format!("Mesh Editor ({title})"))
         .open(&mut open)
-        .default_size(egui::Vec2::new(750.0, 600.0))
+        .default_size(egui::vec2(750.0, 600.0))
         .resizable(true)
         .show(ctx, |ui| {
             egui::MenuBar::new().ui(ui, |ui| {

@@ -76,7 +76,7 @@ pub fn github_button(ui: &mut Ui, text: &str) -> Response {
 }
 
 pub fn empty_icon(ui: &mut Ui) {
-    ui.allocate_space(egui::Vec2::new(ICON_SIZE, ICON_SIZE));
+    ui.allocate_space(egui::vec2(ICON_SIZE, ICON_SIZE));
 }
 
 pub fn missing_icon(ui: &mut Ui) -> Response {

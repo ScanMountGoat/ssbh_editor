@@ -150,7 +150,7 @@ fn list_nutexb_files(
                     // Size the textures to nearly match the file buttons.
                     ui.image(SizedTexture {
                         id: thumbnail.id,
-                        size: egui::Vec2::new(20.0, 20.0),
+                        size: egui::vec2(20.0, 20.0),
                     });
                 } else {
                     warning_icon(ui).on_hover_text(

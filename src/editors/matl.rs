@@ -74,7 +74,7 @@ pub fn matl_editor(
     let title = folder_editor_title(folder_name, file_name);
     Window::new(format!("Matl Editor ({title})"))
         .open(&mut open)
-        .default_size(egui::Vec2::new(700.0, 900.0))
+        .default_size(egui::vec2(700.0, 900.0))
         .resizable(true)
         .show(ctx, |ui| {
             Panel::top("matl_top_panel").show(ui, |ui| {
@@ -608,7 +608,7 @@ fn edit_material_label(
     // TODO: Get this to work with lost_focus for efficiency.
     // TODO: Show errors if these checks fail?
     let response = ui.add_sized(
-        egui::Vec2::new(ui.available_width(), 20.0),
+        egui::vec2(ui.available_width(), 20.0),
         egui::TextEdit::singleline(&mut entry.material_label),
     );
 
@@ -628,14 +628,14 @@ fn edit_material_label(
 fn edit_shader_label(ui: &mut Ui, shader_label: &mut String, is_valid: bool) {
     if is_valid {
         ui.add_sized(
-            egui::Vec2::new(ui.available_width(), 20.0),
+            egui::vec2(ui.available_width(), 20.0),
             egui::TextEdit::singleline(shader_label),
         );
     } else {
         ui.horizontal(|ui| {
             red_checkerboard(ui);
             ui.add_sized(
-                egui::Vec2::new(ui.available_width(), 20.0),
+                egui::vec2(ui.available_width(), 20.0),
                 egui::TextEdit::singleline(shader_label).text_color(egui::Color32::RED),
             );
         })
@@ -1031,7 +1031,7 @@ fn edit_texture(
     {
         ui.image(SizedTexture {
             id: thumbnail,
-            size: egui::Vec2::new(24.0, 24.0),
+            size: egui::vec2(24.0, 24.0),
         });
     } else {
         // The missing texture validation error doesn't contain the ParamID.
@@ -1071,7 +1071,7 @@ fn edit_texture(
                         ui.horizontal(|ui| {
                             ui.image(SizedTexture {
                                 id: *id,
-                                size: egui::Vec2::new(24.0, 24.0),
+                                size: egui::vec2(24.0, 24.0),
                             });
                             // Show a texture as selected even if the case doesn't match.
                             if ui

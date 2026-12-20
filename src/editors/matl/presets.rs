@@ -22,7 +22,7 @@ pub fn preset_editor(
 ) {
     Window::new("Material Preset Editor")
         .open(&mut ui_state.preset_editor_open)
-        .default_size(egui::Vec2::new(900.0, 900.0))
+        .default_size(egui::vec2(900.0, 900.0))
         .show(ctx, |ui| {
             Panel::top("matl_presets_top_panel").show(ui, |ui| {
                 presets_menu(ui, user_presets);

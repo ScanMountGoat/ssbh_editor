@@ -31,7 +31,7 @@ pub fn hlpb_editor(
     let title = folder_editor_title(folder_name, file_name);
     egui::Window::new(format!("Hlpb Editor ({title})"))
         .open(&mut open)
-        .default_size(egui::Vec2::new(700.0, 600.0))
+        .default_size(egui::vec2(700.0, 600.0))
         .resizable(true)
         .show(ctx, |ui| {
             saved |= menu_bar(ui, hlpb, folder_name, file_name, state);
