@@ -1230,7 +1230,7 @@ impl SsbhApp {
 
         if self.show_left_panel {
             Panel::left("left_panel")
-                .default_size(200.0)
+                .default_size(350.0)
                 .show(ui, |ui| self.files_list(ui));
         }
 

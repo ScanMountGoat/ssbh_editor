@@ -35,8 +35,11 @@ pub fn mesh_list(app: &mut SsbhApp, ui: &mut Ui, render_state: &mut RenderState)
                         ui.spacing_mut().indent = 24.0;
                         ui.indent("indent", |ui| {
                             for mesh in &mut render_model.meshes {
+                                ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Truncate);
+
                                 mesh.is_selected |= ui
                                     .add(EyeCheckBox::new(&mut mesh.is_visible, &mesh.name))
+                                    .on_hover_text(&mesh.name)
                                     .hovered();
                             }
                         });
