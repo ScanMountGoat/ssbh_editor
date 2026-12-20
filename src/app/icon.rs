@@ -1,4 +1,4 @@
-use egui::{Color32, ImageSource, Label, Response, RichText, Ui};
+use egui::{Color32, ImageSource, Label, Rect, Response, RichText, Ui};
 
 use crate::{
     app::{ERROR_COLOR, ICON_SIZE, ICON_TEXT_SIZE, WARNING_COLOR},
@@ -14,36 +14,41 @@ pub fn draggable_icon(ui: &mut Ui) -> Response {
 }
 
 // All the icons are designed to render properly at 16x16 pixels.
-pub fn mesh_icon(ui: &mut Ui) -> Response {
+pub fn mesh_icon(ui: &mut Ui) {
     file_icon(ui, egui::include_image!("../icons/mesh.svg"))
 }
 
-pub fn matl_icon(ui: &mut Ui) -> Response {
+pub fn matl_icon(ui: &mut Ui) {
     file_icon(ui, egui::include_image!("../icons/matl.svg"))
 }
 
-pub fn adj_icon(ui: &mut Ui) -> Response {
+pub fn adj_icon(ui: &mut Ui) {
     file_icon(ui, egui::include_image!("../icons/adj.svg"))
 }
 
-pub fn anim_icon(ui: &mut Ui) -> Response {
+pub fn anim_icon(ui: &mut Ui) {
     file_icon(ui, egui::include_image!("../icons/anim.svg"))
 }
 
-pub fn skel_icon(ui: &mut Ui) -> Response {
+pub fn skel_icon(ui: &mut Ui) {
     file_icon(ui, egui::include_image!("../icons/skel.svg"))
 }
 
-pub fn hlpb_icon(ui: &mut Ui) -> Response {
+pub fn hlpb_icon(ui: &mut Ui) {
     file_icon(ui, egui::include_image!("../icons/hlpb.svg"))
 }
 
-fn file_icon(ui: &mut Ui, image: ImageSource) -> Response {
-    ui.add(
-        egui::Image::new(image)
-            .tint(text_color(ui))
-            .fit_to_exact_size(egui::vec2(16.0, 16.0)),
-    )
+fn file_icon(ui: &mut Ui, image: ImageSource) {
+    // Center within a larger container in the file list.
+    let (_, outer_rect) = ui.allocate_space(egui::vec2(20.0, 20.0));
+
+    let rect = Rect::from_center_size(outer_rect.center(), egui::vec2(16.0, 16.0));
+
+    let image = egui::Image::new(image)
+        .tint(text_color(ui))
+        .fit_to_exact_size(egui::vec2(16.0, 16.0));
+
+    image.paint_at(ui, rect);
 }
 
 pub fn folder_closed_icon() -> egui::Image<'static> {

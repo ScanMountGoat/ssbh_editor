@@ -998,10 +998,9 @@ impl SsbhApp {
                     .filter(|(_, model)| !model.model.is_empty())
                 {
                     // Create space for a larger than default icon.
-                    let icon_size = 20.0;
-                    ui.spacing_mut().icon_width = icon_size;
+                    ui.spacing_mut().icon_width = ICON_SIZE;
                     ui.spacing_mut().icon_spacing = 8.0;
-                    ui.spacing_mut().indent = icon_size + ui.spacing().icon_spacing;
+                    ui.spacing_mut().indent = ICON_SIZE + ui.spacing().icon_spacing;
 
                     CollapsingHeader::new(folder_display_name(model))
                         .icon(move |ui, openness, response| {
@@ -1013,7 +1012,7 @@ impl SsbhApp {
 
                             let rect = Rect::from_center_size(
                                 response.rect.center(),
-                                egui::vec2(icon_size, icon_size),
+                                egui::vec2(ICON_SIZE, ICON_SIZE),
                             );
 
                             image

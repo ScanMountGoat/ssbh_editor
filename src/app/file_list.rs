@@ -189,7 +189,7 @@ fn missing_nutexb(ui: &mut Ui, name: &str) {
     ));
 }
 
-fn list_files<T, E: std::fmt::Display, F: Fn(&mut Ui) -> Response>(
+fn list_files<T, E: std::fmt::Display, F: Fn(&mut Ui)>(
     ui: &mut Ui,
     files: &[(String, FileResult<T>)],
     changed: &[bool],
