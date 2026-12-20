@@ -29,6 +29,7 @@ use crate::{
     task::Task,
     thumbnail::generate_model_thumbnails,
     update::LatestReleaseInfo,
+    widgets::FilterState,
 };
 use egui::{
     Button, CentralPanel, CollapsingHeader, Context, Panel, Rect, Response, RichText, ScrollArea,
@@ -248,24 +249,6 @@ pub struct MatlEditorState {
 
 pub struct Tasks {
     pub release_info_task: Task<LatestReleaseInfo>,
-}
-
-#[derive(PartialEq, Eq, Clone, Copy, Default)]
-pub enum FilterState {
-    Include,
-    Exclude,
-    #[default]
-    Undecided,
-}
-
-impl FilterState {
-    pub fn check(&self, value: bool) -> bool {
-        match self {
-            FilterState::Include => value,
-            FilterState::Exclude => !value,
-            FilterState::Undecided => true,
-        }
-    }
 }
 
 pub struct ShaderFinderState {
@@ -564,7 +547,11 @@ impl SsbhApp {
                                     &view,
                                     wgpu::FilterMode::Nearest,
                                 );
-                                (name, id, dimension)
+                                Thumbnail {
+                                    name,
+                                    id,
+                                    dimension,
+                                }
                             })
                             .collect();
                     }

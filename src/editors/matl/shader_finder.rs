@@ -1,5 +1,5 @@
 use crate::{
-    app::{FilterState, MatlEditorState, ShaderFinderState},
+    app::{MatlEditorState, ShaderFinderState},
     editors::matl::{
         ALPHA_TEST_DESCRIPTION, ANISOTROPIC_ROTATION_DESCRIPTION, LIGHTSET_DESCRIPTION,
         PREMULTIPLIED_DESCRIPTION, RECEIVES_SHADOW_DESCRIPTION, RENORMAL_DESCRIPTION,
@@ -7,6 +7,7 @@ use crate::{
     },
     horizontal_separator_empty,
     material::*,
+    widgets::{FilterState, tri_state_switch},
 };
 use egui::{Button, CentralPanel, CollapsingHeader, Grid, Panel, ScrollArea, Ui, Window};
 
@@ -236,25 +237,6 @@ fn tri_state_switch_row(ui: &mut Ui, filter: &mut FilterState, label: &str) -> e
     tri_state_switch(ui, filter);
     ui.end_row();
     label_response
-}
-
-fn tri_state_switch(ui: &mut Ui, filter: &mut FilterState) {
-    // Represent yes, no, don't care using two separate toggles.
-    // This avoids needing a control with a hidden third state.
-    // Users can only click one option per frame, so this should be mutually exclusive.
-    let mut is_yes = *filter == FilterState::Include;
-    let mut is_no = *filter == FilterState::Exclude;
-    ui.horizontal(|ui| {
-        ui.toggle_value(&mut is_yes, "Yes");
-        ui.toggle_value(&mut is_no, "No");
-    });
-    *filter = if is_yes {
-        FilterState::Include
-    } else if is_no {
-        FilterState::Exclude
-    } else {
-        FilterState::Undecided
-    };
 }
 
 fn should_include_shader(state: &ShaderFinderState, shader: &ShaderProgram) -> bool {

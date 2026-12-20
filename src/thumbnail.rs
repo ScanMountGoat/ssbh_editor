@@ -3,8 +3,11 @@ use ssbh_data::matl_data::ParamId;
 
 use crate::RenderState;
 
-// TODO: Create a dedicated struct for this?
-pub type Thumbnail = (String, egui::TextureId, TextureDimension);
+pub struct Thumbnail {
+    pub name: String,
+    pub id: egui::TextureId,
+    pub dimension: TextureDimension,
+}
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum TextureDimension {
@@ -119,7 +122,11 @@ pub fn generate_default_thumbnails(
         .map(|(name, view, dimension)| {
             let id =
                 egui_renderer.register_native_texture(device, &view, wgpu::FilterMode::Nearest);
-            (name, id, dimension)
+            Thumbnail {
+                name,
+                id,
+                dimension,
+            }
         })
         .collect()
 }

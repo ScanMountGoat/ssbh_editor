@@ -146,12 +146,10 @@ fn list_nutexb_files(
     for (i, (file, _)) in model.model.nutexbs.iter().enumerate() {
         ui.allocate_ui(egui::vec2(ui.available_width(), ROW_HEIGHT), |ui| {
             ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                if let Some((_, thumbnail, _)) =
-                    model.thumbnails.iter().find(|(name, _, _)| name == file)
-                {
+                if let Some(thumbnail) = model.thumbnails.iter().find(|t| &t.name == file) {
                     // Size the textures to nearly match the file buttons.
                     ui.image(SizedTexture {
-                        id: *thumbnail,
+                        id: thumbnail.id,
                         size: egui::Vec2::new(20.0, 20.0),
                     });
                 } else {

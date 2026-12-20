@@ -254,7 +254,7 @@ pub fn check_changes<T: SsbhData>(
     // Writing to bytes is cheap enough since files are small and we only check open editors.
     let edited_bytes = to_bytes(edited);
 
-    let changed = &edited_bytes != original_bytes;
+    let changed = edited_bytes != original_bytes;
     EditorResponse {
         changed,
         ..response

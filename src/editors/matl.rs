@@ -17,8 +17,8 @@ use crate::{
     widgets::*,
 };
 use egui::{
-    Button, CentralPanel, CollapsingHeader, ComboBox, Context, DragValue, Grid, Label, Panel,
-    RichText, ScrollArea, Sense, TextEdit, TextWrapMode, Ui, Window, load::SizedTexture,
+    Button, CentralPanel, CollapsingHeader, ComboBox, DragValue, Grid, Label, Panel, RichText,
+    ScrollArea, Sense, TextEdit, TextWrapMode, Ui, Window, load::SizedTexture,
 };
 use egui_dnd::dnd;
 use glam::Vec4;
@@ -53,7 +53,6 @@ const SHADER_ATTRIBUTES_DESCRIPTION: &str =
 const SHADER_COMPLEXITY_DESCRIPTION: &str = "The estimated complexity of this shader relative to other shaders. \
 Values closer to 1.0 may negatively impact in game performance.";
 
-#[allow(clippy::too_many_arguments)]
 pub fn matl_editor(
     ctx: &egui::Context,
     folder_name: &Path,
@@ -126,7 +125,6 @@ pub fn matl_editor(
                     .show(ui, |ui| {
                         if let Some(entry) = matl.entries.get_mut(state.selected_material_index) {
                             edit_matl_entry(
-                                ctx,
                                 ui,
                                 entry,
                                 modl,
@@ -310,7 +308,6 @@ fn remove_unused_materials(matl_entries: &mut Vec<MatlEntryData>, modl_entries: 
 }
 
 fn edit_matl_entry(
-    ctx: &Context,
     ui: &mut Ui,
     entry: &mut MatlEntryData,
     modl: Option<&mut ModlData>,
@@ -342,7 +339,6 @@ fn edit_matl_entry(
     });
 
     edit_matl_entry_inner(
-        ctx,
         ui,
         entry,
         state,
@@ -649,7 +645,6 @@ fn edit_shader_label(ui: &mut Ui, shader_label: &mut String, is_valid: bool) {
 }
 
 fn edit_matl_entry_inner(
-    _ctx: &Context,
     ui: &mut Ui,
     entry: &mut ssbh_data::matl_data::MatlEntryData,
     state: &mut MatlEditorState,
@@ -1027,12 +1022,12 @@ fn edit_texture(
             // Texture names aren't case sensitive.
             // TODO: Don't store the extension with the thumbnail at all?
             // TODO: Should this functionality be part of ssbh_wgpu?
-            Path::new(&t.0)
+            Path::new(&t.name)
                 .with_extension("")
                 .as_os_str()
                 .eq_ignore_ascii_case(&param.data)
         })
-        .map(|t| t.1)
+        .map(|t| t.id)
     {
         ui.image(SizedTexture {
             id: thumbnail,
@@ -1062,10 +1057,10 @@ fn edit_texture(
                     // Assume every available texture correctly generated a thumbnail.
                     // Prevent assigning cube maps to 2D textures and 2D textures to cube maps.
                     let expected_dimension = TextureDimension::from_param(param.param_id);
-                    for (name, thumbnail, _) in texture_thumbnails
+                    for Thumbnail { name, id, .. } in texture_thumbnails
                         .iter()
                         .chain(default_thumbnails.iter())
-                        .filter(|(_, _, dimension)| *dimension == expected_dimension)
+                        .filter(|t| t.dimension == expected_dimension)
                     {
                         // Material parameters don't include the .nutexb extension.
                         let text = Path::new(name)
@@ -1075,7 +1070,7 @@ fn edit_texture(
 
                         ui.horizontal(|ui| {
                             ui.image(SizedTexture {
-                                id: *thumbnail,
+                                id: *id,
                                 size: egui::Vec2::new(24.0, 24.0),
                             });
                             // Show a texture as selected even if the case doesn't match.

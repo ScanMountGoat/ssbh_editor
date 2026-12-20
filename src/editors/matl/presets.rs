@@ -48,7 +48,6 @@ pub fn preset_editor(
                             user_presets.get_mut(ui_state.preset_editor.selected_material_index)
                         {
                             edit_matl_entry(
-                                ctx,
                                 ui,
                                 entry,
                                 None,

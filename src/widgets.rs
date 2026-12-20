@@ -116,3 +116,40 @@ pub fn bone_combo_box(
             }
         });
 }
+
+#[derive(PartialEq, Eq, Clone, Copy, Default)]
+pub enum FilterState {
+    Include,
+    Exclude,
+    #[default]
+    Undecided,
+}
+
+impl FilterState {
+    pub fn check(&self, value: bool) -> bool {
+        match self {
+            FilterState::Include => value,
+            FilterState::Exclude => !value,
+            FilterState::Undecided => true,
+        }
+    }
+}
+
+pub fn tri_state_switch(ui: &mut Ui, filter: &mut FilterState) {
+    // Represent yes, no, don't care using two separate toggles.
+    // This avoids needing a control with a hidden third state.
+    // Users can only click one option per frame, so this should be mutually exclusive.
+    let mut is_yes = *filter == FilterState::Include;
+    let mut is_no = *filter == FilterState::Exclude;
+    ui.horizontal(|ui| {
+        ui.toggle_value(&mut is_yes, "Yes");
+        ui.toggle_value(&mut is_no, "No");
+    });
+    *filter = if is_yes {
+        FilterState::Include
+    } else if is_no {
+        FilterState::Exclude
+    } else {
+        FilterState::Undecided
+    };
+}
