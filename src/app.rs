@@ -535,32 +535,43 @@ impl SsbhApp {
         }
     }
 
-    fn update_model_thumbnails(&mut self, wgpu_state: &egui_wgpu::RenderState) {
+    fn update_model_thumbnails(
+        &mut self,
+        wgpu_state: &egui_wgpu::RenderState,
+        renderer: &mut egui_wgpu::Renderer,
+    ) {
         if self.should_update_thumbnails {
             for (i, model) in self.models.iter_mut().enumerate() {
-                let binding = &mut wgpu_state.renderer.write();
-                let render_state: &RenderState = binding.callback_resources.get().unwrap();
-
-                // Split into two steps to avoid mutably and immutably borrowing egui renderer.
-                let thumbnails = generate_model_thumbnails(
-                    binding,
-                    &model.model,
-                    &render_state.render_models[i],
-                    &wgpu_state.device,
-                    &wgpu_state.queue,
-                );
-
-                model.thumbnails = thumbnails
-                    .into_iter()
-                    .map(|(name, view, dimension)| {
-                        let id = binding.register_native_texture(
+                let render_state: &RenderState = renderer.callback_resources.get().unwrap();
+                match render_state.render_models.get(i) {
+                    Some(render_model) => {
+                        // Split into two steps to avoid mutably and immutably borrowing egui renderer.
+                        let thumbnails = generate_model_thumbnails(
+                            renderer,
+                            &model.model,
+                            render_model,
                             &wgpu_state.device,
-                            &view,
-                            wgpu::FilterMode::Nearest,
+                            &wgpu_state.queue,
                         );
-                        (name, id, dimension)
-                    })
-                    .collect();
+
+                        model.thumbnails = thumbnails
+                            .into_iter()
+                            .map(|(name, view, dimension)| {
+                                let id = renderer.register_native_texture(
+                                    &wgpu_state.device,
+                                    &view,
+                                    wgpu::FilterMode::Nearest,
+                                );
+                                (name, id, dimension)
+                            })
+                            .collect();
+                    }
+                    None => {
+                        // Return early to try and generate thumbnails again later.
+                        // TODO: this should never happen?
+                        return;
+                    }
+                }
             }
             self.should_update_thumbnails = false;
         }
@@ -1196,13 +1207,11 @@ impl eframe::App for SsbhApp {
         let device = &wgpu_state.device;
         let queue = &wgpu_state.queue;
 
-        self.update_model_thumbnails(wgpu_state);
-
         // TODO: Create a function for updating rendering stuff?
         // Access all the rendering state from a single item in the type map.
         // This avoids deadlock from trying to lock for each resource type.
-        let binding = &mut wgpu_state.renderer.write();
-        let render_state: &mut RenderState = binding.callback_resources.get_mut().unwrap();
+        let egui_renderer = &mut wgpu_state.renderer.write();
+        let render_state: &mut RenderState = egui_renderer.callback_resources.get_mut().unwrap();
 
         // This can be set by the mesh list and mesh editor.
         // Clear every frame so both sources can set is_selected to true.
@@ -1312,6 +1321,8 @@ impl eframe::App for SsbhApp {
             // Show and handle the central 3D viewport.
             self.central_panel(ui, render_state, device, queue, wgpu_state);
         });
+
+        self.update_model_thumbnails(wgpu_state, egui_renderer);
     }
 
     fn on_exit(&mut self) {
