@@ -17,6 +17,7 @@ use crate::{
         Editor, check_changes,
         matl::{matl_editor, presets::preset_editor},
         nutexb::nutexb_viewer,
+        to_bytes,
     },
     load_model,
     model_folder::ModelFolderState,
@@ -773,12 +774,10 @@ impl SsbhApp {
             if let Some(matl_index) = self.ui_state.open_matl
                 && let Some((name, Some(matl))) = model.model.matls.get_mut(matl_index)
             {
-                let orginal_json = serde_json::to_string(matl).unwrap();
+                let orginal_bytes = to_bytes(matl);
 
                 let modl = find_file_mut(&mut model.model.modls, "model.numdlb");
-                let orginal_modl_json = modl
-                    .as_ref()
-                    .map(|modl| serde_json::to_string(modl).unwrap());
+                let orginal_modl_bytes = modl.as_ref().map(|modl| to_bytes(*modl));
 
                 let response = matl_editor(
                     ctx,
@@ -799,7 +798,7 @@ impl SsbhApp {
                     &mut self.material_presets,
                     &self.default_presets,
                 );
-                let response = check_changes(&orginal_json, matl, response);
+                let response = check_changes(&orginal_bytes, matl, response);
 
                 response.set_changed(&mut model.changed.matls[matl_index]);
                 file_changed |= response.changed;
@@ -824,9 +823,9 @@ impl SsbhApp {
                     let modl = find_file_index(&model.model.modls, "model.numdlb");
 
                     // Check if the modl was edited.
-                    if let (Some((i, modl)), Some(original_json)) = (modl, orginal_modl_json) {
-                        let new_json = serde_json::to_string(&modl).unwrap();
-                        if new_json != original_json {
+                    if let (Some((i, modl)), Some(original_bytes)) = (modl, orginal_modl_bytes) {
+                        let new_bytes = to_bytes(modl);
+                        if new_bytes != original_bytes {
                             self.render_actions.push_back(RenderAction::Model(
                                 RenderModelAction::ReassignMaterials {
                                     model_index: folder_index,

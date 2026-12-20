@@ -1,3 +1,5 @@
+use std::io::Cursor;
+
 use crate::{
     EditorResponse, FileResult,
     app::{AnimEditorState, HlpbEditorState, MeshEditorState, ModlEditorState, SkelEditorState},
@@ -8,9 +10,9 @@ use crate::{
     model_folder::{FileChanged, ModelFolderState},
 };
 use egui::Context;
-use serde::Serialize;
 use ssbh_data::prelude::*;
 use ssbh_wgpu::ModelFiles;
+use tracing::error;
 
 pub mod adj;
 pub mod anim;
@@ -48,7 +50,7 @@ impl Editor for AdjData {
         _: &mut Self::EditorState,
     ) -> Option<EditorResponse> {
         let (name, adj) = get_file_to_edit(&mut model.model.adjs, *open_file_index)?;
-        let orginal_json = serde_json::to_string(adj).unwrap();
+        let original_bytes = to_bytes(adj);
         let response = adj_editor(
             ctx,
             &model.folder_path,
@@ -62,7 +64,7 @@ impl Editor for AdjData {
                 .map(|e| e.as_slice())
                 .unwrap_or_default(),
         );
-        Some(check_changes(&orginal_json, adj, response))
+        Some(check_changes(&original_bytes, adj, response))
     }
 
     fn set_changed(response: &EditorResponse, changed: &mut FileChanged, index: usize) {
@@ -80,7 +82,7 @@ impl Editor for HlpbData {
         state: &mut Self::EditorState,
     ) -> Option<EditorResponse> {
         let (name, hlpb) = get_file_to_edit(&mut model.model.hlpbs, *open_file_index)?;
-        let orginal_json = serde_json::to_string(hlpb).unwrap();
+        let original_bytes = to_bytes(hlpb);
         let response = hlpb_editor(
             ctx,
             &model.folder_path,
@@ -89,7 +91,7 @@ impl Editor for HlpbData {
             find_file(&model.model.skels, "model.nusktb"),
             state,
         );
-        Some(check_changes(&orginal_json, hlpb, response))
+        Some(check_changes(&original_bytes, hlpb, response))
     }
 
     fn set_changed(response: &EditorResponse, changed: &mut FileChanged, index: usize) {
@@ -107,9 +109,9 @@ impl Editor for SkelData {
         state: &mut Self::EditorState,
     ) -> Option<EditorResponse> {
         let (name, skel) = get_file_to_edit(&mut model.model.skels, *open_file_index)?;
-        let orginal_json = serde_json::to_string(skel).unwrap();
+        let original_bytes = to_bytes(skel);
         let response = skel_editor(ctx, &model.folder_path, name, skel, state);
-        Some(check_changes(&orginal_json, skel, response))
+        Some(check_changes(&original_bytes, skel, response))
     }
 
     fn set_changed(response: &EditorResponse, changed: &mut FileChanged, index: usize) {
@@ -127,9 +129,9 @@ impl Editor for AnimData {
         state: &mut Self::EditorState,
     ) -> Option<EditorResponse> {
         let (name, anim) = get_file_to_edit(&mut model.model.anims, *open_file_index)?;
-        let orginal_json = serde_json::to_string(anim).unwrap();
+        let original_bytes = to_bytes(anim);
         let response = anim_editor(ctx, &model.folder_path, name, anim, state);
-        Some(check_changes(&orginal_json, anim, response))
+        Some(check_changes(&original_bytes, anim, response))
     }
 
     fn set_changed(response: &EditorResponse, changed: &mut FileChanged, index: usize) {
@@ -147,7 +149,7 @@ impl Editor for MeshExData {
         _: &mut Self::EditorState,
     ) -> Option<EditorResponse> {
         let (name, meshex) = get_file_to_edit(&mut model.model.meshexes, *open_file_index)?;
-        let orginal_json = serde_json::to_string(meshex).unwrap();
+        let original_bytes = to_bytes(meshex);
         let response = meshex_editor(
             ctx,
             &model.folder_path,
@@ -155,7 +157,7 @@ impl Editor for MeshExData {
             meshex,
             find_file(&model.model.meshes, "model.numshb"),
         );
-        Some(check_changes(&orginal_json, meshex, response))
+        Some(check_changes(&original_bytes, meshex, response))
     }
 
     fn set_changed(response: &EditorResponse, changed: &mut FileChanged, index: usize) {
@@ -173,7 +175,7 @@ impl Editor for MeshData {
         state: &mut Self::EditorState,
     ) -> Option<EditorResponse> {
         let (name, mesh) = get_file_to_edit(&mut model.model.meshes, *open_file_index)?;
-        let orginal_json = serde_json::to_string(mesh).unwrap();
+        let orginal_bytes = to_bytes(mesh);
         let response = mesh_editor(
             ctx,
             &model.folder_path,
@@ -188,11 +190,24 @@ impl Editor for MeshData {
                 .unwrap_or_default(),
             state,
         );
-        Some(check_changes(&orginal_json, mesh, response))
+        Some(check_changes(&orginal_bytes, mesh, response))
     }
 
     fn set_changed(response: &EditorResponse, changed: &mut FileChanged, index: usize) {
         response.set_changed(&mut changed.meshes[index])
+    }
+}
+
+pub fn to_bytes<T: SsbhData>(value: &T) -> Vec<u8> {
+    // TODO: Find a faster alternative to binrw for optimizing MeshData diffing.
+    // TODO: serialize the SsbhData types directly to avoid potential errors when converting to ssbh_lib?
+    let mut writer = Cursor::new(Vec::new());
+    match value.write(&mut writer) {
+        Ok(_) => writer.into_inner(),
+        Err(e) => {
+            error!("Error saving {}: {e:?}", std::any::type_name::<T>());
+            Vec::new()
+        }
     }
 }
 
@@ -205,7 +220,7 @@ impl Editor for ModlData {
         state: &mut Self::EditorState,
     ) -> Option<EditorResponse> {
         let (name, modl) = get_file_to_edit(&mut model.model.modls, *open_file_index)?;
-        let orginal_json = serde_json::to_string(modl).unwrap();
+        let original_bytes = to_bytes(modl);
         let response = modl_editor(
             ctx,
             &model.folder_path,
@@ -221,7 +236,7 @@ impl Editor for ModlData {
                 .unwrap_or_default(),
             state,
         );
-        Some(check_changes(&orginal_json, modl, response))
+        Some(check_changes(&original_bytes, modl, response))
     }
 
     fn set_changed(response: &EditorResponse, changed: &mut FileChanged, index: usize) {
@@ -229,17 +244,17 @@ impl Editor for ModlData {
     }
 }
 
-pub fn check_changes<T: Serialize>(
-    original_json: &String,
+pub fn check_changes<T: SsbhData>(
+    original_bytes: &[u8],
     edited: &T,
     response: EditorResponse,
 ) -> EditorResponse {
     // Don't compare values directly since PartialEq is not reflexive.
     // A single NaN would mark the file as always changed.
-    // JSON is cheap enough since files are small and we only check open editors.
-    let edited_json = serde_json::to_string(edited).unwrap();
+    // Writing to bytes is cheap enough since files are small and we only check open editors.
+    let edited_bytes = to_bytes(edited);
 
-    let changed = &edited_json != original_json;
+    let changed = &edited_bytes != original_bytes;
     EditorResponse {
         changed,
         ..response

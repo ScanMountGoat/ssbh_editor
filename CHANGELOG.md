@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Fixed
 * Fixed an issue where SSBH Editor would not use the theme set in preferences when starting on a Windows system set to light mode.
 * Fixed an issue where the material highlight overlay in the viewport would render with z-fighting artifacts.
+* Fixed an issue where FPS would drop significantly with the Mesh Editor open.
 
 ## 0.12.1 - 2026-12-07
 ### Fixed
