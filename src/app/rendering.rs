@@ -5,7 +5,7 @@ use crate::{CameraState, CameraValues, RenderState};
 use super::SsbhApp;
 
 impl SsbhApp {
-    pub fn refresh_render_state(
+    pub fn prepare_render(
         &mut self,
         device: &wgpu::Device,
         queue: &wgpu::Queue,
@@ -14,19 +14,6 @@ impl SsbhApp {
         height: f32,
         scale_factor: f32,
     ) {
-        render_state.update(
-            device,
-            queue,
-            &self.models,
-            &mut self.render_actions,
-            &self.ui_state.stage_lighting,
-            &self.camera_state,
-            self.preferences.autohide_expressions,
-            self.preferences.autohide_ink_meshes,
-            self.animation_state.current_frame,
-            self.preferences.viewport_color,
-        );
-
         // TODO: Does this need to be updated every frame?
         let (mvp, transforms) = camera_transforms(&self.camera_state, width, height, scale_factor);
         update_camera(
@@ -36,14 +23,6 @@ impl SsbhApp {
             mvp,
             transforms,
         );
-
-        if self.should_validate_models {
-            // Folders can be validated independently from one another.
-            for model in &mut self.models {
-                model.validate(&render_state.shared_data)
-            }
-            self.should_validate_models = false;
-        }
 
         if self.swing_state.should_update_swing {
             for ((render_model, prc_index), model) in render_state
@@ -85,6 +64,26 @@ impl SsbhApp {
                 &render_state.skinning_settings,
             );
         }
+    }
+
+    pub fn process_render_actions(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        render_state: &mut RenderState,
+    ) {
+        render_state.update(
+            device,
+            queue,
+            &self.models,
+            &mut self.render_actions,
+            &self.ui_state.stage_lighting,
+            &self.camera_state,
+            self.preferences.autohide_expressions,
+            self.preferences.autohide_ink_meshes,
+            self.animation_state.current_frame,
+            self.preferences.viewport_color,
+        );
     }
 
     pub fn animate(

@@ -7,9 +7,11 @@ use crate::{
         file_list::show_folder_files,
         icon::{error_icon, folder_closed_icon, folder_open_icon, warning_icon},
         menu::menu_bar,
+        mesh_list::mesh_list,
         rendering::calculate_mvp,
         shortcut::format_shortcut,
         swing_list::swing_list,
+        viewport::{ViewportCallback, handle_viewport_input},
         window::*,
     },
     capture::{render_animation_to_gif, render_animation_to_image_sequence, render_screenshot},
@@ -27,14 +29,12 @@ use crate::{
     task::Task,
     thumbnail::generate_model_thumbnails,
     update::LatestReleaseInfo,
-    widgets::*,
 };
 use egui::{
     Button, CentralPanel, CollapsingHeader, Context, Panel, Rect, Response, RichText, ScrollArea,
-    Ui, collapsing_header::CollapsingState,
+    Ui,
 };
 use egui_commonmark::CommonMarkCache;
-use egui_wgpu::{CallbackResources, CallbackTrait, ScreenDescriptor};
 use rfd::FileDialog;
 use ssbh_data::prelude::*;
 use ssbh_data::{adj_data::AdjEntryData, matl_data::MatlEntryData};
@@ -52,9 +52,11 @@ pub mod emoji;
 mod file_list;
 pub mod icon;
 mod menu;
+mod mesh_list;
 pub mod rendering;
 mod shortcut;
 mod swing_list;
+mod viewport;
 mod window;
 
 // Create messages for updates instead of updating directly.
@@ -587,7 +589,7 @@ impl SsbhApp {
         Some(entry.material_label.as_str())
     }
 
-    fn central_panel(
+    fn render_viewport(
         &mut self,
         ui: &mut Ui,
         render_state: &mut RenderState,
@@ -602,19 +604,10 @@ impl SsbhApp {
         let width = rect.width() * scale_factor;
         let height = rect.height() * scale_factor;
 
-        // It's possible to interact with the UI with the mouse over the viewport.
-        // Disable tracking the mouse in this case to prevent unwanted camera rotations.
-        // This mostly affects resizing the left and right side panels.
-        let ui_contains_pointer = ui.ui_contains_pointer();
-        if !ui.egui_wants_keyboard_input() && !ui.egui_is_using_pointer() {
-            ui.input(|input| {
-                // Handle camera input here to get the viewport's actual size.
-                handle_input(&mut self.camera_state, input, height, ui_contains_pointer);
-            });
-        }
+        handle_viewport_input(ui, &mut self.camera_state, height);
 
         if width > 0.0 && height > 0.0 {
-            self.refresh_render_state(device, queue, render_state, width, height, 1.0);
+            self.prepare_render(device, queue, render_state, width, height, 1.0);
 
             // Cache previous dimensions since we don't have a resize event handler.
             if width != self.previous_viewport_width || height != self.previous_viewport_height {
@@ -1192,18 +1185,8 @@ impl SsbhApp {
             self.ui_state.release_window.should_show_update = true;
         };
     }
-}
 
-impl eframe::App for SsbhApp {
-    // TODO: split into view and update functions to simplify render updates (elm/mvu).
-    fn ui(&mut self, ui: &mut Ui, frame: &mut eframe::Frame) {
-        let current_frame_start = std::time::Instant::now();
-
-        // Check all tasks for completion.
-        self.poll_tasks();
-
-        let binding = frame.wgpu_render_state();
-        let wgpu_state = binding.as_ref().unwrap();
+    fn process_render_state(&mut self, wgpu_state: &egui_wgpu::RenderState) {
         let device = &wgpu_state.device;
         let queue = &wgpu_state.queue;
 
@@ -1213,6 +1196,8 @@ impl eframe::App for SsbhApp {
         let egui_renderer = &mut wgpu_state.renderer.write();
         let render_state: &mut RenderState = egui_renderer.callback_resources.get_mut().unwrap();
 
+        self.process_render_actions(device, queue, render_state);
+
         // This can be set by the mesh list and mesh editor.
         // Clear every frame so both sources can set is_selected to true.
         render_state.clear_selected_meshes();
@@ -1221,22 +1206,6 @@ impl eframe::App for SsbhApp {
         render_state.model_render_options.mask_model_index = mask_model_index;
         render_state.model_render_options.mask_material_label =
             mask_model_index.and_then(|i| self.get_hovered_material_label(i).map(Into::into));
-
-        // TODO: Find a better way to clear this every frame.
-        self.ui_state.matl_editor.hovered_material_index = None;
-
-        if self.animation_state.is_playing {
-            self.animation_state.current_frame = next_frame(
-                self.animation_state.current_frame,
-                current_frame_start.duration_since(self.animation_state.previous_frame_start),
-                self.animation_state.playback_speed,
-            );
-            // eframe is reactive by default, so we need to repaint.
-            ui.request_repaint();
-        }
-        // Always update the frame times even if no animation is playing.
-        // This avoids skipping when resuming playback.
-        self.animation_state.previous_frame_start = current_frame_start;
 
         if let Some((texture, dimension, size)) =
             self.get_nutexb_to_render(&render_state.render_models)
@@ -1250,32 +1219,14 @@ impl eframe::App for SsbhApp {
                 &render_state.texture_render_settings,
             );
         }
+    }
 
-        ui.input_mut(|input| {
-            if input.consume_key(egui::Modifiers::NONE, egui::Key::Space) {
-                // Play or pause animation playback globally.
-                self.animation_state.is_playing = !self.animation_state.is_playing;
-            }
-
-            for file in &input.raw.dropped_files {
-                let path = file.path();
-                if path.is_file() {
-                    // Load the parent folder for files.
-                    if let Some(parent) = path.parent() {
-                        self.add_folder_to_workspace(parent, false);
-                    }
-                } else {
-                    self.add_folder_to_workspace(path, false);
-                }
-            }
-        });
-
-        if !self.has_initialized_zoom_factor {
-            // Set zoom factor here instead of creation to avoid crashes.
-            ui.set_zoom_factor(self.preferences.scale_factor);
-            self.has_initialized_zoom_factor = true;
-        }
-
+    fn ui(
+        &mut self,
+        ui: &mut Ui,
+        wgpu_state: &egui_wgpu::RenderState,
+        render_state: &mut RenderState,
+    ) {
         // Set the region for the 3D viewport to reduce overdraw.
         Panel::top("top_panel").show(ui, |ui| menu_bar(self, ui));
 
@@ -1319,8 +1270,82 @@ impl eframe::App for SsbhApp {
                 });
             }
             // Show and handle the central 3D viewport.
-            self.central_panel(ui, render_state, device, queue, wgpu_state);
+            self.render_viewport(
+                ui,
+                render_state,
+                &wgpu_state.device,
+                &wgpu_state.queue,
+                wgpu_state,
+            );
         });
+    }
+}
+
+impl eframe::App for SsbhApp {
+    // TODO: split into view and update functions to simplify render updates (elm/mvu).
+    fn ui(&mut self, ui: &mut Ui, frame: &mut eframe::Frame) {
+        let current_frame_start = std::time::Instant::now();
+
+        // Check all tasks for completion.
+        self.poll_tasks();
+
+        // wgpu should always be enabled.
+        let wgpu_state = frame.wgpu_render_state().unwrap();
+        self.process_render_state(wgpu_state);
+
+        let egui_renderer = &mut wgpu_state.renderer.write();
+        let render_state: &mut RenderState = egui_renderer.callback_resources.get_mut().unwrap();
+
+        if self.should_validate_models {
+            // Folders can be validated independently from one another.
+            for model in &mut self.models {
+                model.validate(&render_state.shared_data)
+            }
+            self.should_validate_models = false;
+        }
+
+        // TODO: Find a better way to clear this every frame.
+        self.ui_state.matl_editor.hovered_material_index = None;
+
+        if self.animation_state.is_playing {
+            self.animation_state.current_frame = next_frame(
+                self.animation_state.current_frame,
+                current_frame_start.duration_since(self.animation_state.previous_frame_start),
+                self.animation_state.playback_speed,
+            );
+            // eframe is reactive by default, so we need to repaint.
+            ui.request_repaint();
+        }
+        // Always update the frame times even if no animation is playing.
+        // This avoids skipping when resuming playback.
+        self.animation_state.previous_frame_start = current_frame_start;
+
+        ui.input_mut(|input| {
+            if input.consume_key(egui::Modifiers::NONE, egui::Key::Space) {
+                // Play or pause animation playback globally.
+                self.animation_state.is_playing = !self.animation_state.is_playing;
+            }
+
+            for file in &input.raw.dropped_files {
+                let path = file.path();
+                if path.is_file() {
+                    // Load the parent folder for files.
+                    if let Some(parent) = path.parent() {
+                        self.add_folder_to_workspace(parent, false);
+                    }
+                } else {
+                    self.add_folder_to_workspace(path, false);
+                }
+            }
+        });
+
+        if !self.has_initialized_zoom_factor {
+            // Set zoom factor here instead of creation to avoid crashes.
+            ui.set_zoom_factor(self.preferences.scale_factor);
+            self.has_initialized_zoom_factor = true;
+        }
+
+        self.ui(ui, wgpu_state, render_state);
 
         self.update_model_thumbnails(wgpu_state, egui_renderer);
     }
@@ -1374,143 +1399,6 @@ fn handle_message(
             mesh_object_name,
             mesh_object_subindex,
         }));
-    }
-}
-
-// TODO: Create a separate module for input handling?
-fn handle_input(
-    camera: &mut CameraState,
-    input: &egui::InputState,
-    viewport_height: f32,
-    ui_contains_pointer: bool,
-) {
-    // Left/right mouse drag should start in the viewport but can end anywhere.
-    // This allows more screen space for dragging even with a small viewport.
-    if ui_contains_pointer {
-        if input.pointer.primary_pressed() {
-            camera.is_mouse_primary_drag = true;
-        }
-        if input.pointer.secondary_pressed() {
-            camera.is_mouse_secondary_drag = true;
-        }
-    }
-    if input.pointer.primary_released() {
-        camera.is_mouse_primary_drag = false;
-    }
-    if input.pointer.secondary_released() {
-        camera.is_mouse_secondary_drag = false;
-    }
-
-    // Assume zero deltas if no updates are needed.
-    if camera.is_mouse_primary_drag {
-        // Left click rotation.
-        // Swap XY so that dragging left right rotates left right.
-        let delta = input.pointer.delta();
-        camera.values.rotation_radians.x += delta.y * 0.01;
-        camera.values.rotation_radians.y += delta.x * 0.01;
-    }
-
-    if camera.is_mouse_secondary_drag {
-        // Right click panning.
-        // Translate an equivalent distance in screen space based on the camera.
-        // The viewport height and vertical field of view define the conversion.
-        let fac =
-            camera.values.fov_y_radians.sin() * camera.values.translation.z.abs() / viewport_height;
-
-        // Negate y so that dragging up "drags" the model up.
-        let delta = input.pointer.delta();
-        camera.values.translation.x += delta.x * fac;
-        camera.values.translation.y -= delta.y * fac;
-    }
-
-    // Don't zoom when using the UI.
-    if ui_contains_pointer {
-        // Scale zoom speed with distance to make it easier to zoom out large scenes.
-        let delta_z = input.smooth_scroll_delta.y * camera.values.translation.z.abs() * 0.002;
-        // Clamp to prevent the user from zooming through the origin.
-        camera.values.translation.z = (camera.values.translation.z + delta_z).min(-1.0);
-    }
-
-    // Keyboard panning.
-    if input.key_down(egui::Key::ArrowLeft) {
-        camera.values.translation.x += 0.25;
-    }
-    if input.key_down(egui::Key::ArrowRight) {
-        camera.values.translation.x -= 0.25;
-    }
-    if input.key_down(egui::Key::ArrowUp) {
-        camera.values.translation.y -= 0.25;
-    }
-    if input.key_down(egui::Key::ArrowDown) {
-        camera.values.translation.y += 0.25;
-    }
-}
-
-struct ViewportCallback {
-    width: f32,
-    height: f32,
-    scale_factor: f32,
-    draw_bone_names: bool,
-    mvp_matrix: glam::Mat4,
-    hidden_collisions: Vec<HashSet<u64>>,
-}
-
-impl CallbackTrait for ViewportCallback {
-    fn prepare(
-        &self,
-        device: &wgpu::Device,
-        queue: &wgpu::Queue,
-        _screen_descriptor: &ScreenDescriptor,
-        egui_encoder: &mut wgpu::CommandEncoder,
-        callback_resources: &mut CallbackResources,
-    ) -> Vec<wgpu::CommandBuffer> {
-        let state: &mut RenderState = callback_resources.get_mut().unwrap();
-
-        state.renderer.begin_render_models(
-            egui_encoder,
-            &state.render_models,
-            state.shared_data.database(),
-            &state.model_render_options,
-        );
-
-        // TODO: Make the font size configurable.
-        if state.model_render_options.draw_bones && self.draw_bone_names {
-            state.bone_name_renderer.prepare(
-                device,
-                queue,
-                &state.render_models,
-                self.width as u32,
-                self.height as u32,
-                self.mvp_matrix,
-                18.0 * self.scale_factor,
-            );
-        }
-
-        Vec::new()
-    }
-
-    fn paint(
-        &self,
-        _info: egui::PaintCallbackInfo,
-        render_pass: &mut wgpu::RenderPass<'static>,
-        callback_resources: &egui_wgpu::CallbackResources,
-    ) {
-        let state: &RenderState = callback_resources.get().unwrap();
-        state.renderer.end_render_models(render_pass);
-
-        for (render_model, hidden_collisions) in state
-            .render_models
-            .iter()
-            .zip(self.hidden_collisions.iter())
-        {
-            state
-                .renderer
-                .render_swing(render_pass, render_model, hidden_collisions);
-        }
-
-        if state.model_render_options.draw_bones && self.draw_bone_names {
-            state.bone_name_renderer.render(render_pass);
-        }
     }
 }
 
@@ -1582,52 +1470,6 @@ where
             warning_icon(ui);
             ui.label(error.to_string());
         });
-    }
-}
-
-fn mesh_list(app: &mut SsbhApp, ui: &mut Ui, render_state: &mut RenderState) {
-    // Don't show non model folders like animation or texture folders.
-    for (i, folder) in app
-        .models
-        .iter_mut()
-        .enumerate()
-        .filter(|(_, folder)| folder.is_model_folder())
-    {
-        let id = ui.make_persistent_id("meshlist").with(i);
-
-        // Allow programmatically toggling the open state of each folder.
-        let mut state = CollapsingState::load_with_default_open(ui, id, true);
-        state.set_open(folder.is_meshlist_open);
-        state
-            .show_header(ui, |ui| {
-                if let Some(render_model) = render_state.render_models.get_mut(i) {
-                    render_model.is_selected |= ui
-                        .add(EyeCheckBox::new(
-                            &mut render_model.is_visible,
-                            folder_display_name(folder),
-                        ))
-                        .hovered();
-                }
-            })
-            .body(|ui| {
-                // TODO: How to ensure the render models stay in sync with the model folder?
-                if let Some(render_model) = render_state.render_models.get_mut(i) {
-                    ui.add_enabled_ui(render_model.is_visible, |ui| {
-                        // Indent without the vertical line.
-                        ui.visuals_mut().widgets.noninteractive.bg_stroke.width = 0.0;
-                        ui.spacing_mut().indent = 24.0;
-                        ui.indent("indent", |ui| {
-                            for mesh in &mut render_model.meshes {
-                                mesh.is_selected |= ui
-                                    .add(EyeCheckBox::new(&mut mesh.is_visible, &mesh.name))
-                                    .hovered();
-                            }
-                        });
-                    });
-                }
-            });
-        let state = CollapsingState::load_with_default_open(ui, id, true);
-        folder.is_meshlist_open = state.is_open();
     }
 }
 
