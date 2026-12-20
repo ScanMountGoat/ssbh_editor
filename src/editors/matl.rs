@@ -1168,7 +1168,7 @@ fn edit_sampler(ui: &mut Ui, param: &mut SamplerParam, errors: &[&&MatlValidatio
             ui.end_row();
 
             ui.label("Max Anisotropy").on_hover_text("The amount of anisotropic filtering. Improves texture quality at extreme angles.");
-            egui::ComboBox::from_id_salt(id.with("anis{:?}"))
+            egui::ComboBox::from_id_salt(id.with("anis"))
                 .width(ui.available_width())
                 .selected_text(
                     anisotropy_label(param

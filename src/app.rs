@@ -1020,7 +1020,7 @@ impl SsbhApp {
                                 .tint(ui.style().interact(response).text_color())
                                 .paint_at(ui, rect);
                         })
-                        .id_salt(format!("folder.{folder_index}"))
+                        .id_salt(("folder", folder_index))
                         .default_open(true)
                         .show(ui, |ui| {
                             show_folder_files(ui, model, &mut self.ui_state, folder_index);
