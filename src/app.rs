@@ -1292,10 +1292,6 @@ impl eframe::App for SsbhApp {
     fn ui(&mut self, ui: &mut Ui, frame: &mut eframe::Frame) {
         let current_frame_start = std::time::Instant::now();
 
-        // Always update the frame times even if no animation is playing.
-        // This avoids skipping when resuming playback.
-        self.animation_state.previous_frame_start = current_frame_start;
-
         // Check all tasks for completion.
         self.poll_tasks();
 
@@ -1327,6 +1323,10 @@ impl eframe::App for SsbhApp {
             // eframe is reactive by default, so we need to repaint.
             ui.request_repaint();
         }
+
+        // Always update the frame times even if no animation is playing.
+        // This avoids skipping when resuming playback.
+        self.animation_state.previous_frame_start = current_frame_start;
 
         self.handle_input(ui);
 
