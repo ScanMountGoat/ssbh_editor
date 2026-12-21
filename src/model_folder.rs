@@ -1,5 +1,6 @@
 use std::path::{Path, PathBuf};
 
+use nutexb_wgpu::texture_view_dimension;
 use ssbh_wgpu::{ModelFolder, SharedRenderData, swing::SwingPrc};
 
 use crate::{Thumbnail, validation::ModelFolderValidationErrors};
@@ -54,7 +55,7 @@ impl ModelFolderState {
             shared_data
                 .default_textures()
                 .iter()
-                .map(|(f, _, d)| (f, d.into())),
+                .map(|(f, t)| (f, texture_view_dimension(t).into())),
         );
     }
 

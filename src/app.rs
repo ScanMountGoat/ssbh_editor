@@ -1137,11 +1137,7 @@ impl SsbhApp {
     pub fn get_nutexb_to_render<'a>(
         &self,
         render_models: &'a [RenderModel],
-    ) -> Option<(
-        &'a wgpu::Texture,
-        &'a wgpu::TextureViewDimension,
-        (u32, u32, u32),
-    )> {
+    ) -> Option<(&'a wgpu::Texture, (u32, u32, u32))> {
         let folder_index = self.ui_state.selected_folder_index?;
         let model = self.models.get(folder_index)?;
         let render_model = render_models.get(folder_index)?;
@@ -1149,14 +1145,13 @@ impl SsbhApp {
         // Assume file names are unique, so use the name instead of the index.
         let (name, _) = model.model.nutexbs.get(self.ui_state.open_nutexb?)?;
 
-        render_model.get_texture(name).map(|(texture, dim)| {
+        render_model.get_texture(name).map(|texture| {
             (
                 texture,
-                dim,
                 (
                     texture.width(),
                     texture.height(),
-                    if *dim == wgpu::TextureViewDimension::D3 {
+                    if texture.dimension() == wgpu::TextureDimension::D3 {
                         texture.depth_or_array_layers()
                     } else {
                         1
@@ -1194,14 +1189,11 @@ impl SsbhApp {
         render_state.model_render_options.mask_material_label =
             mask_model_index.and_then(|i| self.get_hovered_material_label(i).map(Into::into));
 
-        if let Some((texture, dimension, size)) =
-            self.get_nutexb_to_render(&render_state.render_models)
-        {
+        if let Some((texture, size)) = self.get_nutexb_to_render(&render_state.render_models) {
             render_state.texture_renderer.update(
                 device,
                 queue,
                 texture,
-                *dimension,
                 size,
                 &render_state.texture_render_settings,
             );

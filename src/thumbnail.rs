@@ -1,4 +1,5 @@
 use nutexb::NutexbFile;
+use nutexb_wgpu::texture_view_dimension;
 use ssbh_data::matl_data::ParamId;
 
 use crate::RenderState;
@@ -39,8 +40,8 @@ impl TextureDimension {
     }
 }
 
-impl From<&wgpu::TextureViewDimension> for TextureDimension {
-    fn from(d: &wgpu::TextureViewDimension) -> Self {
+impl From<wgpu::TextureViewDimension> for TextureDimension {
+    fn from(d: wgpu::TextureViewDimension) -> Self {
         // TODO: Worry about array textures?
         match d {
             wgpu::TextureViewDimension::D1 => Self::Texture1d,
@@ -66,17 +67,16 @@ pub fn generate_model_thumbnails(
         .filter_map(|(f, n)| Some((f, n.as_ref()?)))
         .filter_map(|(file_name, n)| {
             // TODO: Will this correctly handle missing thumbnails?
-            let (texture, dimension) = render_model.get_texture(file_name)?;
+            let texture = render_model.get_texture(file_name)?;
+
+            let dimension = texture_view_dimension(texture);
 
             let view = create_thumbnail_texture_view(
                 egui_renderer,
                 device,
                 queue,
                 texture,
-                dimension,
-                n.footer.width,
-                n.footer.height,
-                n.footer.depth,
+                (n.footer.width, n.footer.height, n.footer.depth),
             );
 
             Some((file_name.clone(), view, dimension.into()))
@@ -95,25 +95,16 @@ pub fn generate_default_thumbnails(
         .shared_data
         .default_textures()
         .iter()
-        .map(|(name, texture, dimension)| {
+        .map(|(name, texture)| {
             // Assume the textures have the appropriate usage to work with egui.
             // TODO: Are there other default cube textures?
             let view = if name == "#replace_cubemap" {
-                create_thumbnail_texture_view(
-                    egui_renderer,
-                    device,
-                    queue,
-                    texture,
-                    &wgpu::TextureViewDimension::Cube,
-                    64,
-                    64,
-                    1,
-                )
+                create_thumbnail_texture_view(egui_renderer, device, queue, texture, (64, 64, 1))
             } else {
                 texture.create_view(&wgpu::TextureViewDescriptor::default())
             };
 
-            (name.clone(), view, dimension.into())
+            (name.clone(), view, texture_view_dimension(texture).into())
         })
         .collect();
 
@@ -136,13 +127,11 @@ fn create_thumbnail_texture_view(
     device: &wgpu::Device,
     queue: &wgpu::Queue,
     texture: &wgpu::Texture,
-    dimension: &wgpu::TextureViewDimension,
-    width: u32,
-    height: u32,
-    depth: u32,
+    dimensions: (u32, u32, u32),
 ) -> wgpu::TextureView {
     // Assume the textures have the appropriate usage to work with egui.
-    match dimension {
+    match texture_view_dimension(texture) {
+        // Most textures are already 2D and can be used directly to avoid costly renders.
         // Don't render color textures with any gamma correction applied.
         wgpu::TextureViewDimension::D2 => texture.create_view(&wgpu::TextureViewDescriptor {
             format: Some(texture.format().remove_srgb_suffix()),
@@ -157,8 +146,7 @@ fn create_thumbnail_texture_view(
                 device,
                 queue,
                 texture,
-                *dimension,
-                (width, height, depth),
+                dimensions,
                 64,
                 64,
                 &nutexb_wgpu::RenderSettings::default(),
