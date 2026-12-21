@@ -190,3 +190,17 @@ pub fn widgets_light() -> Widgets {
         },
     }
 }
+
+pub fn warning_color(ctx: &Context) -> Color32 {
+    match ctx.theme() {
+        Theme::Dark => Color32::from_rgb(255, 210, 0),
+        Theme::Light => Color32::from_rgb(191, 158, 0),
+    }
+}
+
+pub fn error_color(ctx: &Context) -> Color32 {
+    match ctx.theme() {
+        Theme::Dark => Color32::from_rgb(240, 80, 80),
+        Theme::Light => Color32::from_rgb(240, 80, 80),
+    }
+}

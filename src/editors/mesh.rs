@@ -158,7 +158,7 @@ fn select_mesh_object_dnd(
                         .collect();
 
                     let text = if !errors.is_empty() {
-                        warning_icon_text(&mesh_object.name)
+                        warning_icon_text(ui, &mesh_object.name)
                     } else {
                         RichText::new(&mesh_object.name)
                     };
@@ -268,7 +268,7 @@ fn edit_mesh_object(
 
     // TODO: Show the details of the error on hover.
     let header_text = if attribute_error.is_some() {
-        warning_icon_text("Vertex Attributes")
+        warning_icon_text(ui, "Vertex Attributes")
     } else {
         RichText::new("Vertex Attributes")
     };
@@ -305,7 +305,7 @@ fn edit_mesh_object(
         )
     });
     let text = if has_influence_errors {
-        warning_icon_text("Bone Influences")
+        warning_icon_text(ui, "Bone Influences")
     } else {
         RichText::new("Bone Influences")
     };

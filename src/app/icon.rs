@@ -1,8 +1,8 @@
 use egui::{Color32, ImageSource, Label, Rect, Response, RichText, Ui};
 
 use crate::{
-    app::{ERROR_COLOR, ICON_SIZE, ICON_TEXT_SIZE, WARNING_COLOR},
-    style::text_color,
+    app::{ICON_SIZE, ICON_TEXT_SIZE},
+    style::{error_color, text_color, warning_color},
 };
 
 pub fn draggable_icon(ui: &mut Ui) -> Response {
@@ -87,13 +87,13 @@ pub fn missing_icon(ui: &mut Ui) -> Response {
 }
 
 pub fn warning_icon(ui: &mut Ui) -> Response {
-    let text = RichText::new("⚠").strong().color(WARNING_COLOR);
+    let text = RichText::new("⚠").strong().color(warning_color(ui));
     let label = Label::new(text.size(ICON_TEXT_SIZE));
     ui.add_sized([ICON_SIZE, ICON_SIZE], label)
 }
 
 pub fn error_icon(ui: &mut Ui) -> Response {
-    let text = RichText::new("⚠").strong().color(ERROR_COLOR);
+    let text = RichText::new("⚠").strong().color(error_color(ui));
     let label = Label::new(text.size(ICON_TEXT_SIZE));
     ui.add_sized([ICON_SIZE, ICON_SIZE], label)
 }

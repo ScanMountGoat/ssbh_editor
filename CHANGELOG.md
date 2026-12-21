@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 * Changed the files list to show icons for open and closed folders.
 * Improved startup time.
 * Adjusted the files list to not show warning icons while thumbnails are loading.
+* Improved text contrast for warnings when using light mode.
 
 ### Fixed
 * Fixed an issue where SSBH Editor would not use the theme set in preferences when starting on a Windows system set to light mode.

@@ -1,13 +1,15 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::{
-    ERROR_COLOR, UiState, display_validation_errors,
+    UiState, display_validation_errors,
     icon::{
         adj_icon, anim_icon, empty_icon, hlpb_icon, matl_icon, mesh_icon, missing_icon, skel_icon,
     },
     warning_icon_text,
 };
-use crate::{FileResult, ModelFolderState, validation::MatlValidationErrorKind};
+use crate::{
+    FileResult, ModelFolderState, style::error_color, validation::MatlValidationErrorKind,
+};
 use egui::{Button, Response, RichText, TextWrapMode, Ui, load::SizedTexture};
 
 // Making this any smaller breaks centering likely due to padding.
@@ -223,7 +225,7 @@ fn list_files<T, E: std::fmt::Display, F: Fn(&mut Ui)>(
                         // TODO: Investigate a cleaner way to summarize errors.
                         // Don't show the full error for now to avoid showing lots of text.
                         empty_icon(ui);
-                        ui.label(RichText::new("⚠ ".to_string() + name).color(ERROR_COLOR))
+                        ui.label(RichText::new("⚠ ".to_string() + name).color(error_color(ui)))
                             .on_hover_text(format!(
                                 "Error reading {name}. Check the application logs for details."
                             ));
@@ -250,7 +252,7 @@ where
     // TODO: Only color the icon itself?
     // TODO: Show top few errors and ... N others on hover?
     // TODO: Display the validation errors as a separate window on click?
-    ui.add(Button::new(warning_icon_text(name)).wrap_mode(TextWrapMode::Truncate))
+    ui.add(Button::new(warning_icon_text(ui, name)).wrap_mode(TextWrapMode::Truncate))
         .on_hover_ui(|ui| {
             display_validation_errors(ui, validation_errors);
         })

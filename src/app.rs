@@ -25,7 +25,7 @@ use crate::{
     model_folder::ModelFolderState,
     path::{folder_display_name, folder_editor_title},
     preferences::AppPreferences,
-    style::update_color_theme,
+    style::{update_color_theme, warning_color},
     task::Task,
     thumbnail::generate_model_thumbnails,
     update::LatestReleaseInfo,
@@ -376,8 +376,6 @@ pub struct AnimEditorState {
 
 const ICON_SIZE: f32 = 18.0;
 const ICON_TEXT_SIZE: f32 = 14.0;
-pub const ERROR_COLOR: egui::Color32 = egui::Color32::from_rgb(240, 80, 80);
-pub const WARNING_COLOR: egui::Color32 = egui::Color32::from_rgb(255, 210, 0);
 
 // Keep track of what UI should be displayed.
 #[derive(PartialEq, Eq, Default)]
@@ -1438,8 +1436,8 @@ fn find_file_index<'a, T>(
         .and_then(|(i, (_, m))| Some((i, m.as_ref()?)))
 }
 
-pub fn warning_icon_text(name: &str) -> RichText {
-    RichText::new("⚠ ".to_string() + name).color(WARNING_COLOR)
+pub fn warning_icon_text(ctx: &Context, name: &str) -> RichText {
+    RichText::new("⚠ ".to_string() + name).color(warning_color(ctx))
 }
 
 pub fn display_validation_errors<'a, E>(ui: &mut Ui, errors: impl Iterator<Item = &'a E>)

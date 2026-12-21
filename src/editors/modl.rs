@@ -213,7 +213,7 @@ fn edit_modl_entries(
                                 let mesh_text = if valid_mesh {
                                     RichText::new(&entry.mesh_object_name)
                                 } else {
-                                    warning_icon_text(&entry.mesh_object_name)
+                                    warning_icon_text(ui, &entry.mesh_object_name)
                                 };
 
                                 let name_response =
@@ -337,7 +337,7 @@ fn material_label_combo_box(
     let text = if is_valid {
         RichText::new(material_label.as_str())
     } else {
-        warning_icon_text(material_label)
+        warning_icon_text(ui, material_label)
     };
     egui::ComboBox::from_id_salt(id)
         .selected_text(text)

@@ -12,13 +12,14 @@ use crate::{
     material::*,
     path::folder_editor_title,
     save_file, save_file_as,
+    style::error_color,
     thumbnail::{TextureDimension, Thumbnail},
     validation::{MatlValidationError, MatlValidationErrorKind},
     widgets::*,
 };
 use egui::{
-    Button, CentralPanel, CollapsingHeader, ComboBox, DragValue, Grid, Label, Panel, RichText,
-    ScrollArea, Sense, TextEdit, TextWrapMode, Ui, Window, load::SizedTexture,
+    Button, CentralPanel, CollapsingHeader, ComboBox, Context, DragValue, Grid, Label, Panel,
+    RichText, ScrollArea, Sense, TextEdit, TextWrapMode, Ui, Window, load::SizedTexture,
 };
 use egui_dnd::dnd;
 use glam::Vec4;
@@ -179,7 +180,7 @@ fn select_material_dnd(
                         .filter(|e| e.entry_index == *item_index)
                         .collect();
                     let text = if !errors.is_empty() {
-                        warning_icon_text(&entry.material_label)
+                        warning_icon_text(ui, &entry.material_label)
                     } else {
                         RichText::new(&entry.material_label)
                     };
@@ -636,7 +637,7 @@ fn edit_shader_label(ui: &mut Ui, shader_label: &mut String, is_valid: bool) {
             red_checkerboard(ui);
             ui.add_sized(
                 egui::vec2(ui.available_width(), 20.0),
-                egui::TextEdit::singleline(shader_label).text_color(egui::Color32::RED),
+                egui::TextEdit::singleline(shader_label).text_color(error_color(ui)),
             );
         })
         .response
@@ -924,7 +925,7 @@ fn shader_info_header(ui: &mut Ui, program: &ShaderProgram) {
 }
 
 fn edit_blend(ui: &mut Ui, param: &mut BlendStateParam, errors: &[&&MatlValidationError]) {
-    let text = param_text(param.param_id, errors);
+    let text = param_text(ui, param.param_id, errors);
     let response = CollapsingHeader::new(text)
         .default_open(true)
         .show(ui, |ui| {
@@ -1003,7 +1004,7 @@ fn edit_texture(
         .filter_map(|(b, c)| if *b { Some(c) } else { None })
         .collect();
 
-    let text = param_text(param.param_id, errors);
+    let text = param_text(ui, param.param_id, errors);
     let response = ui
         .add_enabled(enabled, Label::new(text).sense(Sense::click()))
         .on_hover_text(format!("Used channels: {channels}"))
@@ -1097,7 +1098,7 @@ fn edit_texture(
 }
 
 fn edit_sampler(ui: &mut Ui, param: &mut SamplerParam, errors: &[&&MatlValidationError]) {
-    let text = param_text(param.param_id, errors);
+    let text = param_text(ui, param.param_id, errors);
     let response = CollapsingHeader::new(text).id_salt(param.param_id.to_string()).show(ui, |ui| {
         let id = egui::Id::unique(param.param_id.to_string());
 
@@ -1194,12 +1195,12 @@ fn edit_sampler(ui: &mut Ui, param: &mut SamplerParam, errors: &[&&MatlValidatio
     }
 }
 
-fn param_text(param_id: ParamId, errors: &[&&MatlValidationError]) -> RichText {
+fn param_text(ctx: &Context, param_id: ParamId, errors: &[&&MatlValidationError]) -> RichText {
     // Show errors that apply to this parameter.
     if errors.is_empty() {
         RichText::new(param_label(param_id))
     } else {
-        warning_icon_text(&param_label(param_id))
+        warning_icon_text(ctx, &param_label(param_id))
     }
 }
 
