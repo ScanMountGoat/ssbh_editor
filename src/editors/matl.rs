@@ -24,7 +24,7 @@ use egui_dnd::dnd;
 use glam::Vec4;
 use ssbh_data::{matl_data::*, modl_data::ModlEntryData, prelude::*};
 use ssbh_wgpu::shader_database::{ShaderDatabase, ShaderProgram};
-use std::path::Path;
+use std::{collections::HashMap, path::Path};
 use strum::IntoEnumIterator;
 use tracing::error;
 
@@ -61,8 +61,8 @@ pub fn matl_editor(
     matl: &mut MatlData,
     modl: Option<&mut ModlData>,
     validation_errors: &[MatlValidationError],
-    folder_thumbnails: &[Thumbnail],
-    default_thumbnails: &[Thumbnail],
+    folder_thumbnails: &HashMap<String, Thumbnail>,
+    default_thumbnails: &HashMap<String, Thumbnail>,
     shader_database: &ShaderDatabase,
     material_presets: &mut Vec<MatlEntryData>,
     default_presets: &[MatlEntryData],
@@ -312,8 +312,8 @@ fn edit_matl_entry(
     entry: &mut MatlEntryData,
     modl: Option<&mut ModlData>,
     validation_errors: &[MatlValidationError],
-    folder_thumbnails: &[Thumbnail],
-    default_thumbnails: &[Thumbnail],
+    folder_thumbnails: &HashMap<String, Thumbnail>,
+    default_thumbnails: &HashMap<String, Thumbnail>,
     shader_database: &ShaderDatabase,
     state: &mut MatlEditorState,
     message: &mut Option<EditorMessage>,
@@ -649,8 +649,8 @@ fn edit_matl_entry_inner(
     entry: &mut ssbh_data::matl_data::MatlEntryData,
     state: &mut MatlEditorState,
     validation_errors: &[&MatlValidationError],
-    texture_thumbnails: &[Thumbnail],
-    default_thumbnails: &[Thumbnail],
+    texture_thumbnails: &HashMap<String, Thumbnail>,
+    default_thumbnails: &HashMap<String, Thumbnail>,
     shader_database: &ShaderDatabase,
 ) {
     let program = shader_database.get_no_exprs(&entry.shader_label);
@@ -988,8 +988,8 @@ fn edit_texture(
     i: usize,
     param: &mut TextureParam,
     texture_to_edit_index: &mut Option<usize>,
-    texture_thumbnails: &[Thumbnail],
-    default_thumbnails: &[Thumbnail],
+    texture_thumbnails: &HashMap<String, Thumbnail>,
+    default_thumbnails: &HashMap<String, Thumbnail>,
     enabled: bool,
     errors: &[&&MatlValidationError],
     program: Option<&ShaderProgram>,
@@ -1017,17 +1017,17 @@ fn edit_texture(
     if let Some(thumbnail) = texture_thumbnails
         .iter()
         .chain(default_thumbnails.iter())
-        .find(|t| {
+        .find(|(name, _)| {
             // Texture parameters don't include the file extension since it's implied.
             // Texture names aren't case sensitive.
             // TODO: Don't store the extension with the thumbnail at all?
             // TODO: Should this functionality be part of ssbh_wgpu?
-            Path::new(&t.name)
+            Path::new(&name)
                 .with_extension("")
                 .as_os_str()
                 .eq_ignore_ascii_case(&param.data)
         })
-        .map(|t| t.id)
+        .map(|(_, t)| t.id)
     {
         ui.image(SizedTexture {
             id: thumbnail,
@@ -1057,10 +1057,10 @@ fn edit_texture(
                     // Assume every available texture correctly generated a thumbnail.
                     // Prevent assigning cube maps to 2D textures and 2D textures to cube maps.
                     let expected_dimension = TextureDimension::from_param(param.param_id);
-                    for Thumbnail { name, id, .. } in texture_thumbnails
+                    for (name, Thumbnail { id, .. }) in texture_thumbnails
                         .iter()
                         .chain(default_thumbnails.iter())
-                        .filter(|t| t.dimension == expected_dimension)
+                        .filter(|(_, t)| t.dimension == expected_dimension)
                     {
                         // Material parameters don't include the .nutexb extension.
                         let text = Path::new(name)

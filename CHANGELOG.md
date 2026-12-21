@@ -8,11 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 * Added a button to the preferences window for setting the viewport color to the background color of the current theme.
 
 ### Changed
-* Adjusted labels in the files list to show "..." if the full name does not fit to support making the file list smaller.
+* Adjusted labels in the files list to show "..." if the full name does not fit to support making the panel smaller.
+* Adjusted labels in the mesh list to show "..." if the full name does not fit to support making the panel  smaller.
 * Improved centering and layout consistency for the file list and various icons.
 * Updated the appearance of various UI icons.
 * Changed the files list to show icons for open and closed folders.
 * Improved startup time.
+* Adjusted the files list to not show warning icons while thumbnails are loading.
 
 ### Fixed
 * Fixed an issue where SSBH Editor would not use the theme set in preferences when starting on a Windows system set to light mode.

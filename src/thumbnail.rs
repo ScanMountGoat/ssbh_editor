@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use nutexb::NutexbFile;
 use nutexb_wgpu::texture_view_dimension;
 use ssbh_data::matl_data::ParamId;
@@ -5,7 +7,6 @@ use ssbh_data::matl_data::ParamId;
 use crate::RenderState;
 
 pub struct Thumbnail {
-    pub name: String,
     pub id: egui::TextureId,
     pub dimension: TextureDimension,
 }
@@ -88,7 +89,7 @@ pub fn generate_default_thumbnails(
     egui_renderer: &mut egui_wgpu::Renderer,
     device: &wgpu::Device,
     queue: &wgpu::Queue,
-) -> Vec<Thumbnail> {
+) -> HashMap<String, Thumbnail> {
     // Split into two steps to avoid mutably and immutably borrowing egui renderer.
     let render_state: &RenderState = egui_renderer.callback_resources.get().unwrap();
     let thumbnails: Vec<_> = render_state
@@ -113,11 +114,7 @@ pub fn generate_default_thumbnails(
         .map(|(name, view, dimension)| {
             let id =
                 egui_renderer.register_native_texture(device, &view, wgpu::FilterMode::Nearest);
-            Thumbnail {
-                name,
-                id,
-                dimension,
-            }
+            (name, Thumbnail { id, dimension })
         })
         .collect()
 }

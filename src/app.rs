@@ -41,7 +41,7 @@ use ssbh_data::prelude::*;
 use ssbh_data::{adj_data::AdjEntryData, matl_data::MatlEntryData};
 use ssbh_wgpu::{RenderModel, next_frame};
 use std::{
-    collections::{HashSet, VecDeque},
+    collections::{HashMap, HashSet, VecDeque},
     path::{Path, PathBuf},
 };
 use tracing::error;
@@ -122,8 +122,7 @@ pub struct SsbhApp {
     pub ui_state: UiState,
     // TODO: Is parallel list with models the best choice here?
     pub models: Vec<ModelFolderState>,
-    // pub render_models: Vec<RenderModel>,
-    pub default_thumbnails: Vec<Thumbnail>,
+    pub default_thumbnails: HashMap<String, Thumbnail>,
     pub animation_state: AnimationState,
     pub swing_state: SwingState,
 
@@ -522,7 +521,8 @@ impl SsbhApp {
 
     fn update_model_thumbnails(
         &mut self,
-        wgpu_state: &egui_wgpu::RenderState,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
         renderer: &mut egui_wgpu::Renderer,
     ) {
         if self.should_update_thumbnails {
@@ -535,29 +535,26 @@ impl SsbhApp {
                             renderer,
                             &model.model,
                             render_model,
-                            &wgpu_state.device,
-                            &wgpu_state.queue,
+                            device,
+                            queue,
                         );
 
                         model.thumbnails = thumbnails
                             .into_iter()
                             .map(|(name, view, dimension)| {
                                 let id = renderer.register_native_texture(
-                                    &wgpu_state.device,
+                                    device,
                                     &view,
                                     wgpu::FilterMode::Nearest,
                                 );
-                                Thumbnail {
-                                    name,
-                                    id,
-                                    dimension,
-                                }
+                                (name, Thumbnail { id, dimension })
                             })
                             .collect();
                     }
                     None => {
                         // Return early to try and generate thumbnails again later.
                         // TODO: this should never happen?
+                        error!("No render model for model at index {i}");
                         return;
                     }
                 }
@@ -1198,6 +1195,8 @@ impl SsbhApp {
                 &render_state.texture_render_settings,
             );
         }
+
+        self.update_model_thumbnails(device, queue, egui_renderer);
     }
 
     fn ui(
@@ -1258,6 +1257,27 @@ impl SsbhApp {
             );
         });
     }
+
+    fn handle_input(&mut self, ui: &mut Ui) {
+        ui.input_mut(|input| {
+            if input.consume_key(egui::Modifiers::NONE, egui::Key::Space) {
+                // Play or pause animation playback globally.
+                self.animation_state.is_playing = !self.animation_state.is_playing;
+            }
+
+            for file in &input.raw.dropped_files {
+                let path = file.path();
+                if path.is_file() {
+                    // Load the parent folder for files.
+                    if let Some(parent) = path.parent() {
+                        self.add_folder_to_workspace(parent, false);
+                    }
+                } else {
+                    self.add_folder_to_workspace(path, false);
+                }
+            }
+        });
+    }
 }
 
 impl eframe::App for SsbhApp {
@@ -1265,11 +1285,16 @@ impl eframe::App for SsbhApp {
     fn ui(&mut self, ui: &mut Ui, frame: &mut eframe::Frame) {
         let current_frame_start = std::time::Instant::now();
 
+        // Always update the frame times even if no animation is playing.
+        // This avoids skipping when resuming playback.
+        self.animation_state.previous_frame_start = current_frame_start;
+
         // Check all tasks for completion.
         self.poll_tasks();
 
         // wgpu should always be enabled.
         let wgpu_state = frame.wgpu_render_state().unwrap();
+
         self.process_render_state(wgpu_state);
 
         let egui_renderer = &mut wgpu_state.renderer.write();
@@ -1295,28 +1320,8 @@ impl eframe::App for SsbhApp {
             // eframe is reactive by default, so we need to repaint.
             ui.request_repaint();
         }
-        // Always update the frame times even if no animation is playing.
-        // This avoids skipping when resuming playback.
-        self.animation_state.previous_frame_start = current_frame_start;
 
-        ui.input_mut(|input| {
-            if input.consume_key(egui::Modifiers::NONE, egui::Key::Space) {
-                // Play or pause animation playback globally.
-                self.animation_state.is_playing = !self.animation_state.is_playing;
-            }
-
-            for file in &input.raw.dropped_files {
-                let path = file.path();
-                if path.is_file() {
-                    // Load the parent folder for files.
-                    if let Some(parent) = path.parent() {
-                        self.add_folder_to_workspace(parent, false);
-                    }
-                } else {
-                    self.add_folder_to_workspace(path, false);
-                }
-            }
-        });
+        self.handle_input(ui);
 
         if !self.has_initialized_zoom_factor {
             // Set zoom factor here instead of creation to avoid crashes.
@@ -1325,8 +1330,6 @@ impl eframe::App for SsbhApp {
         }
 
         self.ui(ui, wgpu_state, render_state);
-
-        self.update_model_thumbnails(wgpu_state, egui_renderer);
     }
 
     fn on_exit(&mut self) {

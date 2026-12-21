@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use crate::{
     app::UiState,
     editors::matl::{edit_matl_entry, help_menu, remove_duplicates, select_material_dnd},
@@ -17,7 +19,7 @@ pub fn preset_editor(
     ctx: &egui::Context,
     ui_state: &mut UiState,
     user_presets: &mut Vec<MatlEntryData>,
-    default_thumbnails: &[Thumbnail],
+    default_thumbnails: &HashMap<String, Thumbnail>,
     shader_database: &ShaderDatabase,
 ) {
     Window::new("Material Preset Editor")
@@ -52,7 +54,7 @@ pub fn preset_editor(
                                 entry,
                                 None,
                                 &[],
-                                &[],
+                                &HashMap::new(),
                                 default_thumbnails,
                                 shader_database,
                                 &mut ui_state.preset_editor,

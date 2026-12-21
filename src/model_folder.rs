@@ -1,4 +1,7 @@
-use std::path::{Path, PathBuf};
+use std::{
+    collections::HashMap,
+    path::{Path, PathBuf},
+};
 
 use nutexb_wgpu::texture_view_dimension;
 use ssbh_wgpu::{ModelFolder, SharedRenderData, swing::SwingPrc};
@@ -8,7 +11,7 @@ use crate::{Thumbnail, validation::ModelFolderValidationErrors};
 pub struct ModelFolderState {
     pub folder_path: PathBuf,
     pub model: ModelFolder,
-    pub thumbnails: Vec<Thumbnail>,
+    pub thumbnails: HashMap<String, Thumbnail>,
     pub validation: ModelFolderValidationErrors,
     pub changed: FileChanged,
     pub swing_prc: Option<SwingPrc>, // TODO: Add animation slots?
@@ -39,7 +42,7 @@ impl ModelFolderState {
         Self {
             folder_path,
             model,
-            thumbnails: Vec::new(),
+            thumbnails: HashMap::new(),
             validation: ModelFolderValidationErrors::default(),
             changed,
             swing_prc,
@@ -166,7 +169,7 @@ mod tests {
                 xmbs: Vec::new(),
             },
             swing_prc: None,
-            thumbnails: Vec::new(),
+            thumbnails: HashMap::new(),
             validation: ModelFolderValidationErrors::default(),
             changed: FileChanged::default(),
             is_meshlist_open: true,
@@ -198,7 +201,7 @@ mod tests {
                 xmbs: Vec::new(),
             },
             swing_prc: None,
-            thumbnails: Vec::new(),
+            thumbnails: HashMap::new(),
             validation: ModelFolderValidationErrors::default(),
             changed: FileChanged::default(),
             is_meshlist_open: true,

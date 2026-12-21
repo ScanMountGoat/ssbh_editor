@@ -4,7 +4,7 @@
     windows_subsystem = "windows"
 )]
 
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
 
 use eframe::SurfaceConfig;
 use egui::ViewportBuilder;
@@ -193,7 +193,7 @@ fn main() {
 
 // TODO: Make this a method.
 fn create_app(
-    default_thumbnails: Vec<Thumbnail>,
+    default_thumbnails: HashMap<String, Thumbnail>,
     release_info_task: Task<LatestReleaseInfo>,
     material_presets: Vec<ssbh_data::matl_data::MatlEntryData>,
     camera_state: CameraState,

@@ -4,7 +4,6 @@ use super::{
     ERROR_COLOR, UiState, display_validation_errors,
     icon::{
         adj_icon, anim_icon, empty_icon, hlpb_icon, matl_icon, mesh_icon, missing_icon, skel_icon,
-        warning_icon,
     },
     warning_icon_text,
 };
@@ -146,16 +145,14 @@ fn list_nutexb_files(
     for (i, (file, _)) in model.model.nutexbs.iter().enumerate() {
         ui.allocate_ui(egui::vec2(ui.available_width(), ROW_HEIGHT), |ui| {
             ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                if let Some(thumbnail) = model.thumbnails.iter().find(|t| &t.name == file) {
+                if let Some(thumbnail) = model.thumbnails.get(file) {
                     // Size the textures to nearly match the file buttons.
                     ui.image(SizedTexture {
                         id: thumbnail.id,
                         size: egui::vec2(20.0, 20.0),
                     });
                 } else {
-                    warning_icon(ui).on_hover_text(
-                        "Failed to generate GPU texture. Check the application log for details.",
-                    );
+                    ui.allocate_space(egui::vec2(20.0, 20.0));
                 }
 
                 let response = if let Some(errors) = model.validation.nutexb_errors.get(&i) {
