@@ -540,10 +540,19 @@ impl SsbhApp {
                         model.thumbnails = thumbnails
                             .into_iter()
                             .map(|(name, view, dimension)| {
-                                let id = renderer.register_native_texture(
+                                // Use smooth filtering since the original texture is likely full size.
+                                let id = renderer.register_native_texture_with_sampler_options(
                                     device,
                                     &view,
-                                    wgpu::FilterMode::Nearest,
+                                    wgpu::SamplerDescriptor {
+                                        address_mode_u: wgpu::AddressMode::ClampToEdge,
+                                        address_mode_v: wgpu::AddressMode::ClampToEdge,
+                                        address_mode_w: wgpu::AddressMode::ClampToEdge,
+                                        mag_filter: wgpu::FilterMode::Linear,
+                                        min_filter: wgpu::FilterMode::Linear,
+                                        mipmap_filter: wgpu::MipmapFilterMode::Linear,
+                                        ..Default::default()
+                                    },
                                 );
                                 (name, Thumbnail { id, dimension })
                             })
