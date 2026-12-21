@@ -1,6 +1,6 @@
 # ssbh_editor [![GitHub release (latest by date including pre-releases)](https://img.shields.io/github/v/release/ScanMountGoat/ssbh_editor?include_prereleases)](https://github.com/ScanMountGoat/ssbh_editor/releases/latest) [![wiki](https://img.shields.io/badge/wiki-guide-success)](https://github.com/ScanMountGoat/ssbh_editor/wiki) [![Github All Releases](https://img.shields.io/github/downloads/ScanMountGoat/ssbh_editor/total.svg)](https://github.com/ScanMountGoat/ssbh_editor/releases/latest)
 
-<img alt="SSBH Editor screenshot" src="https://github.com/user-attachments/assets/97aea269-b84d-40f1-8985-9171c7226ff1" />
+<img width="2560" height="1392" alt="SSBH Editor screenshot" src="https://github.com/user-attachments/assets/0ac41339-406d-4b12-916a-80e8aabb0bf4" />
 
 SSBH Editor is an application for viewing, editing, and validating models for Smash Ultimate.
 
