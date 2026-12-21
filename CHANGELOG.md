@@ -3,7 +3,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## unreleased
+## 0.12.2 - 2026-12-21
 ### Added
 * Added a button to the preferences window for setting the viewport color to the background color of the current theme.
 
