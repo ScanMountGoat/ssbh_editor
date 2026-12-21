@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 * Adjusted labels in the files list to show "..." if the full name does not fit to support making the panel smaller.
-* Adjusted labels in the mesh list to show "..." if the full name does not fit to support making the panel  smaller.
+* Adjusted labels in the mesh list to show "..." if the full name does not fit to support making the panel smaller.
 * Improved centering and layout consistency for the file list and various icons.
 * Updated the appearance of various UI icons.
 * Changed the files list to show icons for open and closed folders.
