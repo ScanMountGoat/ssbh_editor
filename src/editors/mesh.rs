@@ -105,6 +105,7 @@ pub fn mesh_editor(
             CentralPanel::default().show(ui, |ui| {
                 ScrollArea::vertical()
                     .auto_shrink([false; 2])
+                    .content_margin(egui::Margin::same(1))
                     .show(ui, |ui| {
                         if let Some(mesh_object) = mesh.objects.get_mut(state.selected_index) {
                             // TODO: Avoid collect.

@@ -123,6 +123,7 @@ pub fn matl_editor(
 
                 ScrollArea::vertical()
                     .auto_shrink([false; 2])
+                    .content_margin(egui::Margin::same(1))
                     .show(ui, |ui| {
                         if let Some(entry) = matl.entries.get_mut(state.selected_material_index) {
                             edit_matl_entry(

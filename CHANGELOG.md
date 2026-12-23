@@ -3,6 +3,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## unreleased
+### Changed
+* Changed the file menu options to not show any icons.
+
+### Fixed
+* Fixed an issue where the border of the text input would not be visible in the Mesh Editor and Matl Editor.
+
 ## 0.12.2 - 2026-12-21
 ### Added
 * Added a button to the preferences window for setting the viewport color to the background color of the current theme.
