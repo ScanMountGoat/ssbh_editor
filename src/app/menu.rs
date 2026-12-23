@@ -39,7 +39,7 @@ pub fn menu_bar(app: &mut SsbhApp, ui: &mut Ui) {
                 )
             };
 
-            if shortcut_button(ui, "🗀 Open Folder...", &OPEN_FOLDER).clicked()
+            if shortcut_button(ui, "Open Folder...", &OPEN_FOLDER).clicked()
                 && let Some(folder) = FileDialog::new().pick_folder()
             {
                 app.add_folder_to_workspace(folder, true);
@@ -63,7 +63,7 @@ pub fn menu_bar(app: &mut SsbhApp, ui: &mut Ui) {
             }
             ui.separator();
 
-            if shortcut_button(ui, "🗀 Add Folder to Workspace...", &ADD_FOLDER).clicked()
+            if shortcut_button(ui, "Add Folder to Workspace...", &ADD_FOLDER).clicked()
                 && let Some(folder) = FileDialog::new().pick_folder()
             {
                 app.add_folder_to_workspace(folder, false);
