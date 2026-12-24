@@ -35,6 +35,7 @@ pub fn preset_editor(
                 .show(ui, |ui| {
                     ScrollArea::vertical()
                         .auto_shrink([false; 2])
+                        .content_margin(egui::Margin::same(1))
                         .show(ui, |ui| {
                             select_material_dnd(user_presets, ui, &[], &mut ui_state.preset_editor);
                         });
@@ -43,6 +44,7 @@ pub fn preset_editor(
             CentralPanel::default().show(ui, |ui| {
                 ScrollArea::vertical()
                     .auto_shrink([false; 2])
+                    .content_margin(egui::Margin::same(1))
                     .show(ui, |ui| {
                         // Use an empty model thumbnail list to encourage using default textures.
                         // These textures will be replaced by param specific defaults anyway.

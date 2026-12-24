@@ -95,6 +95,7 @@ pub fn matl_editor(
                 .show(ui, |ui| {
                     ScrollArea::vertical()
                         .auto_shrink([false; 2])
+                        .content_margin(egui::Margin::same(1))
                         .show(ui, |ui| {
                             select_material_dnd(&mut matl.entries, ui, validation_errors, state);
                         });
