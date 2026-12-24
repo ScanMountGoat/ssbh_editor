@@ -8,7 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 * Changed the file menu options to not show any icons.
 
 ### Fixed
-* Fixed an issue where the top border of the first UI element would not be visible in certain editors
+* Fixed an issue where the top border of the first UI element would not be visible in certain editors.
+* Fixed an issue where models would not use the appropriate roughness when rending specular cube maps.
 
 ## 0.12.2 - 2026-12-21
 ### Added

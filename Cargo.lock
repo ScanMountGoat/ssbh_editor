@@ -3321,7 +3321,7 @@ dependencies = [
 [[package]]
 name = "nutexb_wgpu"
 version = "0.1.0"
-source = "git+https://github.com/ScanMountGoat/ssbh_wgpu?rev=86773c7#86773c7d2809c82f89b9e4ec80d053cecbce1f7b"
+source = "git+https://github.com/ScanMountGoat/ssbh_wgpu?rev=f94f406#f94f4063b944e1d5690f812146112cd317641323"
 dependencies = [
  "bytemuck",
  "nutexb",
@@ -5124,7 +5124,7 @@ dependencies = [
 [[package]]
 name = "smush_shader"
 version = "0.1.0"
-source = "git+https://github.com/ScanMountGoat/Smush-Material-Research?rev=3304d41#3304d41d3e10944be421d625f4d9bba66f43b113"
+source = "git+https://github.com/ScanMountGoat/Smush-Material-Research?rev=31ec802#31ec802e0843909b2b8b89ad0935e15021a0fba3"
 dependencies = [
  "ahash",
  "binrw 0.15.2",
@@ -5235,7 +5235,7 @@ dependencies = [
 [[package]]
 name = "ssbh_wgpu"
 version = "0.1.0"
-source = "git+https://github.com/ScanMountGoat/ssbh_wgpu?rev=86773c7#86773c7d2809c82f89b9e4ec80d053cecbce1f7b"
+source = "git+https://github.com/ScanMountGoat/ssbh_wgpu?rev=f94f406#f94f4063b944e1d5690f812146112cd317641323"
 dependencies = [
  "aho-corasick",
  "bytemuck",
@@ -7010,8 +7010,8 @@ dependencies = [
 
 [[package]]
 name = "xc3_shader"
-version = "0.22.0"
-source = "git+https://github.com/ScanMountGoat/xc3_lib?rev=24f76039#24f760397f509c9cae95bdc7fe6ad8893b83e61a"
+version = "0.23.0"
+source = "git+https://github.com/ScanMountGoat/xc3_lib?rev=5d675a1b#5d675a1b75dc74b7b59a05509a05c8daa966cbd9"
 dependencies = [
  "ahash",
  "approx",
