@@ -9,7 +9,9 @@ use crate::{
     path::folder_editor_title,
     widgets::enum_combo_box,
 };
-use egui::{Button, CollapsingHeader, Grid, Label, RichText, ScrollArea, TextWrapMode};
+use egui::{
+    Button, CentralPanel, CollapsingHeader, Grid, Panel, RichText, ScrollArea, TextWrapMode,
+};
 use egui_dnd::dnd;
 use rfd::FileDialog;
 use ssbh_data::{prelude::*, skel_data::BoneData};
@@ -30,74 +32,76 @@ pub fn skel_editor(
         .resizable(true)
         .open(&mut open)
         .show(ctx, |ui| {
-            egui::MenuBar::new().ui(ui, |ui| {
-                ui.menu_button("File", |ui| {
-                    if ui.button("Save").clicked() {
-                        let file = Path::new(folder_name).join(file_name);
-                        if let Err(e) = skel.write_to_file(&file) {
+            Panel::top("skel_top_panel").show(ui, |ui| {
+                egui::MenuBar::new().ui(ui, |ui| {
+                    ui.menu_button("File", |ui| {
+                        if ui.button("Save").clicked() {
+                            let file = Path::new(folder_name).join(file_name);
+                            if let Err(e) = skel.write_to_file(&file) {
+                                error!("Failed to save {file:?}: {e}");
+                            } else {
+                                saved = true;
+                            }
+                        }
+
+                        if ui.button("Save As...").clicked()
+                            && let Some(file) = FileDialog::new()
+                                .add_filter("Skel", &["nusktb"])
+                                .save_file()
+                            && let Err(e) = skel.write_to_file(&file)
+                        {
                             error!("Failed to save {file:?}: {e}");
-                        } else {
-                            saved = true;
                         }
-                    }
+                    });
 
-                    if ui.button("Save As...").clicked()
-                        && let Some(file) = FileDialog::new()
-                            .add_filter("Skel", &["nusktb"])
-                            .save_file()
-                        && let Err(e) = skel.write_to_file(&file)
-                    {
-                        error!("Failed to save {file:?}: {e}");
-                    }
-                });
-
-                ui.menu_button("Skeleton", |ui| {
-                    if ui
-                        .add(
-                            Button::new("Match Reference Bone Order...")
-                                .wrap_mode(TextWrapMode::Extend),
-                        )
-                        .clicked()
-                        && let Some(file) = FileDialog::new()
-                            .add_filter("Skel", &["nusktb"])
-                            .pick_file()
-                    {
-                        match SkelData::from_file(&file) {
-                            Ok(reference) => match_skel_order(skel, &reference),
-                            Err(e) => error!("Failed to read {file:?}: {e}"),
+                    ui.menu_button("Skeleton", |ui| {
+                        if ui
+                            .add(
+                                Button::new("Match Reference Bone Order...")
+                                    .wrap_mode(TextWrapMode::Extend),
+                            )
+                            .clicked()
+                            && let Some(file) = FileDialog::new()
+                                .add_filter("Skel", &["nusktb"])
+                                .pick_file()
+                        {
+                            match SkelData::from_file(&file) {
+                                Ok(reference) => match_skel_order(skel, &reference),
+                                Err(e) => error!("Failed to read {file:?}: {e}"),
+                            }
                         }
-                    }
-                });
+                    });
 
-                ui.menu_button("Help", |ui| {
-                    if github_button(ui, "Skel Editor Wiki").clicked() {
-                        let link = "https://github.com/ScanMountGoat/ssbh_editor/wiki/Skel-Editor";
-                        if let Err(e) = open::that(link) {
-                            error!("Failed to open {link}: {e}");
+                    ui.menu_button("Help", |ui| {
+                        if github_button(ui, "Skel Editor Wiki").clicked() {
+                            let link =
+                                "https://github.com/ScanMountGoat/ssbh_editor/wiki/Skel-Editor";
+                            if let Err(e) = open::that(link) {
+                                error!("Failed to open {link}: {e}");
+                            }
                         }
-                    }
+                    });
                 });
             });
-            ui.separator();
 
-            ui.horizontal(|ui| {
-                ui.selectable_value(
-                    &mut state.mode,
-                    SkelMode::List,
-                    RichText::new("List").heading(),
-                );
-                ui.selectable_value(
-                    &mut state.mode,
-                    SkelMode::Hierarchy,
-                    RichText::new("Hierarchy").heading(),
-                );
-            });
-            ScrollArea::vertical()
-                .auto_shrink([false; 2])
-                .show(ui, |ui| match state.mode {
-                    SkelMode::List => edit_bones_list(ui, skel),
+            CentralPanel::default().show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.selectable_value(
+                        &mut state.mode,
+                        SkelMode::List,
+                        RichText::new("List").heading(),
+                    );
+                    ui.selectable_value(
+                        &mut state.mode,
+                        SkelMode::Hierarchy,
+                        RichText::new("Hierarchy").heading(),
+                    );
+                });
+                match state.mode {
+                    SkelMode::List => edit_bones_list(ui, skel, state),
                     SkelMode::Hierarchy => edit_bones_hierarchy(ui, skel),
-                });
+                }
+            });
         });
 
     EditorResponse {
@@ -108,91 +112,106 @@ pub fn skel_editor(
     }
 }
 
-fn edit_bones_list(ui: &mut egui::Ui, skel: &mut SkelData) {
-    // TODO: Do this without clone?
-    let other_bones = skel.bones.clone();
+fn edit_bones_list(ui: &mut egui::Ui, skel: &mut SkelData, state: &mut SkelEditorState) {
+    Panel::left("skel_edit_left").show(ui, |ui| {
+        ScrollArea::vertical()
+            .auto_shrink([false; 2])
+            .show(ui, |ui| {
+                // TODO: Avoid allocating here.
+                let mut items: Vec<_> = (0..skel.bones.len()).collect();
 
-    // TODO: Avoid allocating here.
-    let mut items: Vec<_> = (0..skel.bones.len()).collect();
+                let response = dnd(ui, egui::Id::unique("skel_dnd")).show_vec(
+                    &mut items,
+                    |ui, item_index, handle, _| {
+                        // Making this any smaller breaks centering likely due to padding.
+                        let row_height = 22.0;
 
-    let response =
-        dnd(ui, egui::Id::unique("skel_dnd")).show_custom_vec(&mut items, |ui, items, iter| {
-            Grid::new("skel_grid").num_columns(4).show(ui, |ui| {
-                ui.label("");
-                ui.label("Bone");
-                ui.label("Parent Bone");
-                ui.label("Billboard Type");
-                ui.end_row();
+                        ui.allocate_ui(egui::vec2(ui.available_width(), row_height), |ui| {
+                            ui.with_layout(
+                                egui::Layout::left_to_right(egui::Align::Center),
+                                |ui| {
+                                    let entry = &skel.bones[*item_index];
 
-                for (i, item) in items.iter().enumerate() {
-                    let item_id = egui::Id::unique("skel_item").with(item);
+                                    handle.ui(ui, |ui| {
+                                        draggable_icon(ui);
+                                    });
 
-                    let bone = &mut skel.bones[*item];
+                                    // Truncate long labels.
+                                    ui.style_mut().wrap_mode = Some(TextWrapMode::Truncate);
 
-                    // TODO: Is there a way to add an extra row of space when dragging?
-                    // TODO: Does this depend on sorting during or after dragging?
-                    // let space_content = |ui: &mut egui::Ui, _space| {
-                    //     ui.label("");
-                    //     ui.label("");
-                    //     ui.label("");
-                    //     ui.label("");
-                    //     ui.end_row();
-                    // };
-                    // iter.space_before(ui, item_id, space_content);
-
-                    iter.next(ui, item_id, i, false, |ui, item_handle| {
-                        // Make sure the icon fills the grid row to properly center.
-                        let response = ui.horizontal_centered(|ui| {
-                            item_handle.ui(ui, |ui, handle, _state| {
-                                handle.ui(ui, |ui| {
-                                    draggable_icon(ui);
-                                });
-                            })
-                        });
-
-                        // TODO: Highlight the selected bone on hover.
-                        ui.add(Label::new(&bone.name).sense(egui::Sense::click()));
-
-                        let id = egui::Id::unique("bone").with(item);
-                        let parent_bone_name = bone
-                            .parent_index
-                            .and_then(|i| other_bones.get(i))
-                            .map(|p| p.name.as_str())
-                            .unwrap_or("None");
-
-                        egui::ComboBox::from_id_salt(id)
-                            .selected_text(parent_bone_name)
-                            .width(250.0)
-                            .show_ui(ui, |ui| {
-                                ui.selectable_value(&mut bone.parent_index, None, "None");
-                                ui.separator();
-                                // TODO: Is there a way to make this not O(N^2)?
-                                for (other_i, other_bone) in other_bones.iter().enumerate() {
-                                    if *item != other_i {
-                                        ui.selectable_value(
-                                            &mut bone.parent_index,
-                                            Some(other_i),
-                                            &other_bone.name,
-                                        );
+                                    let response = ui.selectable_label(
+                                        state.selected_bone_index == Some(*item_index),
+                                        &entry.name,
+                                    );
+                                    if response.clicked() {
+                                        state.selected_bone_index = Some(*item_index);
                                     }
-                                }
-                            });
+                                },
+                            );
+                        });
+                    },
+                );
 
-                        enum_combo_box(ui, id.with("billboard"), &mut bone.billboard_type);
-
-                        ui.end_row();
-
-                        response.inner
-                    });
-
-                    // iter.space_after(ui, item_id, space_content);
+                if let Some(response) = response.final_update() {
+                    skel.bones = move_bone(response.from, response.to, &skel.bones);
                 }
             });
-        });
+    });
 
-    if let Some(response) = response.final_update() {
-        skel.bones = move_bone(response.from, response.to, &skel.bones);
-    }
+    CentralPanel::default().show(ui, |ui| {
+        // TODO: Do this without clone?
+        let other_bones = skel.bones.clone();
+
+        if let Some(i) = state.selected_bone_index
+            && let Some(bone) = skel.bones.get_mut(i)
+        {
+            Grid::new("skel_grid").num_columns(2).show(ui, |ui| {
+                ui.label("Parent Bone");
+                let parent_bone_name = bone
+                    .parent_index
+                    .and_then(|i| other_bones.get(i))
+                    .map(|p| p.name.as_str())
+                    .unwrap_or("None");
+
+                egui::ComboBox::from_id_salt("skel_parent_bone")
+                    .selected_text(parent_bone_name)
+                    .width(250.0)
+                    .show_ui(ui, |ui| {
+                        ui.selectable_value(&mut bone.parent_index, None, "None");
+                        ui.separator();
+                        // TODO: Is there a way to make this not O(N)?
+                        for (other_i, other_bone) in other_bones.iter().enumerate() {
+                            if i != other_i {
+                                ui.selectable_value(
+                                    &mut bone.parent_index,
+                                    Some(other_i),
+                                    &other_bone.name,
+                                );
+                            }
+                        }
+                    });
+                ui.end_row();
+
+                ui.label("Billboard Type");
+                enum_combo_box(ui, "skel_bone_billboard", &mut bone.billboard_type);
+                ui.end_row();
+
+                // TODO: decompose to TRS and apply only on change to preserve values
+                let (scale, rotation, translation) = bone.transform.to_scale_rotation_translation();
+                ui.label("Translation");
+                ui.label(translation.to_string());
+                ui.end_row();
+
+                ui.label("Rotation");
+                ui.label(rotation.to_string());
+                ui.end_row();
+
+                ui.label("Scale");
+                ui.label(scale.to_string());
+                ui.end_row();
+            });
+        }
+    });
 }
 
 fn move_bone(from: usize, to: usize, bones: &[BoneData]) -> Vec<BoneData> {
@@ -214,11 +233,15 @@ fn move_bone(from: usize, to: usize, bones: &[BoneData]) -> Vec<BoneData> {
 }
 
 fn edit_bones_hierarchy(ui: &mut egui::Ui, skel: &mut SkelData) {
-    for (i, bone) in skel.bones.iter().enumerate() {
-        if bone.parent_index.is_none() {
-            display_bones_recursive(ui, i, &skel.bones);
-        }
-    }
+    ScrollArea::vertical()
+        .auto_shrink([false; 2])
+        .show(ui, |ui| {
+            for (i, bone) in skel.bones.iter().enumerate() {
+                if bone.parent_index.is_none() {
+                    display_bones_recursive(ui, i, &skel.bones);
+                }
+            }
+        });
 }
 
 fn display_bones_recursive(ui: &mut egui::Ui, root_index: usize, bones: &[BoneData]) {

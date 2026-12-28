@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 * Changed the file menu options to not show any icons.
+* Changed the Skel Editor to select and reorder bones in the left panel and edit them in the right panel.
 
 ### Fixed
 * Fixed an issue where the top border of the first UI element would not be visible in certain editors.

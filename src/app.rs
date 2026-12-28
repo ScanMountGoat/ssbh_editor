@@ -216,6 +216,7 @@ impl Default for NutexbViewerState {
 #[derive(Default)]
 pub struct SkelEditorState {
     pub mode: SkelMode,
+    pub selected_bone_index: Option<usize>,
 }
 
 #[derive(PartialEq, Eq, Default)]
