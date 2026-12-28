@@ -10,8 +10,8 @@ use crate::{
     widgets::{DragSlider, enum_combo_box},
 };
 use egui::{
-    Button, CentralPanel, CollapsingHeader, DragValue, Grid, Id, Panel, RichText, ScrollArea,
-    TextWrapMode, Ui,
+    Button, CentralPanel, CollapsingHeader, DragValue, Grid, Id, Panel, Response, RichText,
+    ScrollArea, TextWrapMode, Ui,
 };
 use egui_dnd::dnd;
 use glam::{Mat4, Quat};
@@ -203,21 +203,21 @@ fn edit_bones_list(ui: &mut egui::Ui, skel: &mut SkelData, state: &mut SkelEdito
                     bone.transform.to_scale_rotation_translation();
 
                 ui.label("Translation X");
-                if ui.add(DragValue::new(&mut translation.x)).changed() {
+                if edit_float(ui, &mut translation.x).changed() {
                     bone.transform =
                         Mat4::from_scale_rotation_translation(scale, rotation, translation);
                 }
                 ui.end_row();
 
                 ui.label("Translation Y");
-                if ui.add(DragValue::new(&mut translation.y)).changed() {
+                if edit_float(ui, &mut translation.y).changed() {
                     bone.transform =
                         Mat4::from_scale_rotation_translation(scale, rotation, translation);
                 }
                 ui.end_row();
 
                 ui.label("Translation Z");
-                if ui.add(DragValue::new(&mut translation.z)).changed() {
+                if edit_float(ui, &mut translation.z).changed() {
                     bone.transform =
                         Mat4::from_scale_rotation_translation(scale, rotation, translation);
                 }
@@ -234,21 +234,21 @@ fn edit_bones_list(ui: &mut egui::Ui, skel: &mut SkelData, state: &mut SkelEdito
                 // TODO: only change when pressing enter.
                 // TODO: prevent zero values?
                 ui.label("Scale X");
-                if ui.add(DragValue::new(&mut scale.x)).changed() {
+                if edit_float(ui, &mut scale.x).changed() {
                     bone.transform =
                         Mat4::from_scale_rotation_translation(scale, rotation, translation);
                 }
                 ui.end_row();
 
                 ui.label("Scale Y");
-                if ui.add(DragValue::new(&mut scale.y)).changed() {
+                if edit_float(ui, &mut scale.y).changed() {
                     bone.transform =
                         Mat4::from_scale_rotation_translation(scale, rotation, translation);
                 }
                 ui.end_row();
 
                 ui.label("Scale Z");
-                if ui.add(DragValue::new(&mut scale.z)).changed() {
+                if edit_float(ui, &mut scale.z).changed() {
                     bone.transform =
                         Mat4::from_scale_rotation_translation(scale, rotation, translation);
                 }
@@ -256,6 +256,10 @@ fn edit_bones_list(ui: &mut egui::Ui, skel: &mut SkelData, state: &mut SkelEdito
             });
         }
     });
+}
+
+fn edit_float(ui: &mut Ui, value: &mut f32) -> Response {
+    ui.add(DragValue::new(value).update_while_editing(false))
 }
 
 fn edit_quat(ui: &mut Ui, id: egui::Id, value: &mut Quat) -> bool {
