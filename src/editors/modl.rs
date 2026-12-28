@@ -82,7 +82,7 @@ pub fn modl_editor(
 
             match state.editor_tab {
                 ModlEditorTab::Assignments => {
-                    edit_modl_entries(ui, modl, mesh, matl, validation_errors, &mut message)
+                    edit_modl_entries(ui, modl, mesh, matl, state, validation_errors, &mut message)
                 }
                 ModlEditorTab::Files => edit_modl_file_names(ui, modl),
             }
@@ -130,6 +130,7 @@ fn edit_modl_entries(
     modl: &mut ModlData,
     mesh: Option<&MeshData>,
     matl: Option<&MatlData>,
+    state: &mut ModlEditorState,
     validation_errors: &[ModlValidationError],
     message: &mut Option<EditorMessage>,
 ) {
@@ -217,18 +218,42 @@ fn edit_modl_entries(
                                     warning_icon_text(ui, &entry.mesh_object_name)
                                 };
 
-                                let name_response =
-                                    ui.add(Label::new(mesh_text).sense(egui::Sense::click()));
-
-                                name_response.context_menu(|ui| {
-                                    if ui.button("Duplicate").clicked() {
-                                        entry_to_duplicate = Some(*item);
+                                if state.mesh_entry_to_rename == Some(i) {
+                                    if ui
+                                        .text_edit_singleline(&mut entry.mesh_object_name)
+                                        .changed()
+                                    {
+                                        state.mesh_entry_to_rename = None;
                                     }
+                                } else {
+                                    let name_response =
+                                        ui.add(Label::new(mesh_text).sense(egui::Sense::click()));
 
-                                    if ui.button("Delete").clicked() {
-                                        entry_to_remove = Some(*item);
+                                    name_response.context_menu(|ui| {
+                                        if ui.button("Rename").clicked() {
+                                            state.mesh_entry_to_rename = Some(i);
+                                        }
+
+                                        if ui.button("Duplicate").clicked() {
+                                            entry_to_duplicate = Some(*item);
+                                        }
+
+                                        if ui.button("Delete").clicked() {
+                                            entry_to_remove = Some(*item);
+                                        }
+                                    });
+
+                                    // TODO: Add a menu option to match the numshb order (in game convention?).
+                                    // Outline the selected mesh in the viewport.
+                                    // Check the response first to only have to search for one render mesh.
+                                    // TODO: This response check isn't working.
+                                    if name_response.hovered() {
+                                        *message = Some(EditorMessage::SelectMesh {
+                                            mesh_object_name: entry.mesh_object_name.clone(),
+                                            mesh_object_subindex: entry.mesh_object_subindex,
+                                        });
                                     }
-                                });
+                                }
 
                                 material_label_combo_box(
                                     ui,
@@ -238,17 +263,6 @@ fn edit_modl_entries(
                                     valid_material,
                                 );
                                 ui.end_row();
-
-                                // TODO: Add a menu option to match the numshb order (in game convention?).
-                                // Outline the selected mesh in the viewport.
-                                // Check the response first to only have to search for one render mesh.
-                                // TODO: This response check isn't working.
-                                if name_response.hovered() {
-                                    *message = Some(EditorMessage::SelectMesh {
-                                        mesh_object_name: entry.mesh_object_name.clone(),
-                                        mesh_object_subindex: entry.mesh_object_subindex,
-                                    });
-                                }
 
                                 response.inner
                             });

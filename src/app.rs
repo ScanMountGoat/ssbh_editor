@@ -321,6 +321,7 @@ impl Default for ShaderFinderState {
 #[derive(Default)]
 pub struct ModlEditorState {
     pub editor_tab: ModlEditorTab,
+    pub mesh_entry_to_rename: Option<usize>,
 }
 
 #[derive(PartialEq, Eq, Default)]
