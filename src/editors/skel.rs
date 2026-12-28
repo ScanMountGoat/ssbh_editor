@@ -7,12 +7,14 @@ use crate::{
         icon::{draggable_icon, github_button},
     },
     path::folder_editor_title,
-    widgets::enum_combo_box,
+    widgets::{DragSlider, enum_combo_box},
 };
 use egui::{
-    Button, CentralPanel, CollapsingHeader, Grid, Panel, RichText, ScrollArea, TextWrapMode,
+    Button, CentralPanel, CollapsingHeader, DragValue, Grid, Id, Panel, RichText, ScrollArea,
+    TextWrapMode, Ui,
 };
 use egui_dnd::dnd;
+use glam::{Mat4, Quat};
 use rfd::FileDialog;
 use ssbh_data::{prelude::*, skel_data::BoneData};
 use tracing::error;
@@ -197,21 +199,82 @@ fn edit_bones_list(ui: &mut egui::Ui, skel: &mut SkelData, state: &mut SkelEdito
                 ui.end_row();
 
                 // TODO: decompose to TRS and apply only on change to preserve values
-                let (scale, rotation, translation) = bone.transform.to_scale_rotation_translation();
-                ui.label("Translation");
-                ui.label(translation.to_string());
+                let (mut scale, mut rotation, mut translation) =
+                    bone.transform.to_scale_rotation_translation();
+
+                ui.label("Translation X");
+                if ui.add(DragValue::new(&mut translation.x)).changed() {
+                    bone.transform =
+                        Mat4::from_scale_rotation_translation(scale, rotation, translation);
+                }
                 ui.end_row();
 
+                ui.label("Translation Y");
+                if ui.add(DragValue::new(&mut translation.y)).changed() {
+                    bone.transform =
+                        Mat4::from_scale_rotation_translation(scale, rotation, translation);
+                }
+                ui.end_row();
+
+                ui.label("Translation Z");
+                if ui.add(DragValue::new(&mut translation.z)).changed() {
+                    bone.transform =
+                        Mat4::from_scale_rotation_translation(scale, rotation, translation);
+                }
+                ui.end_row();
+
+                // TODO: euler?
                 ui.label("Rotation");
-                ui.label(rotation.to_string());
+                if edit_quat(ui, Id::unique("skel_rot_quat"), &mut rotation) {
+                    bone.transform =
+                        Mat4::from_scale_rotation_translation(scale, rotation, translation);
+                }
                 ui.end_row();
 
-                ui.label("Scale");
-                ui.label(scale.to_string());
+                // TODO: only change when pressing enter.
+                // TODO: prevent zero values?
+                ui.label("Scale X");
+                if ui.add(DragValue::new(&mut scale.x)).changed() {
+                    bone.transform =
+                        Mat4::from_scale_rotation_translation(scale, rotation, translation);
+                }
+                ui.end_row();
+
+                ui.label("Scale Y");
+                if ui.add(DragValue::new(&mut scale.y)).changed() {
+                    bone.transform =
+                        Mat4::from_scale_rotation_translation(scale, rotation, translation);
+                }
+                ui.end_row();
+
+                ui.label("Scale Z");
+                if ui.add(DragValue::new(&mut scale.z)).changed() {
+                    bone.transform =
+                        Mat4::from_scale_rotation_translation(scale, rotation, translation);
+                }
                 ui.end_row();
             });
         }
     });
+}
+
+fn edit_quat(ui: &mut Ui, id: egui::Id, value: &mut Quat) -> bool {
+    let mut changed = false;
+    ui.horizontal(|ui| {
+        changed |= ui
+            .add(DragSlider::new(id.with("x"), &mut value.x).width(40.0))
+            .changed();
+        changed |= ui
+            .add(DragSlider::new(id.with("y"), &mut value.y).width(40.0))
+            .changed();
+        changed |= ui
+            .add(DragSlider::new(id.with("z"), &mut value.z).width(40.0))
+            .changed();
+        changed |= ui
+            .add(DragSlider::new(id.with("w"), &mut value.w).width(40.0))
+            .changed();
+    });
+    changed
 }
 
 fn move_bone(from: usize, to: usize, bones: &[BoneData]) -> Vec<BoneData> {
