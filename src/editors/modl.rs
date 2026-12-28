@@ -34,6 +34,7 @@ pub fn modl_editor(
     let title = folder_editor_title(folder_name, file_name);
     egui::Window::new(format!("Modl Editor ({title})"))
         .open(&mut open)
+        .default_size(egui::vec2(550.0, 600.0))
         .resizable(true)
         .show(ctx, |ui| {
             egui::MenuBar::new().ui(ui, |ui| {
