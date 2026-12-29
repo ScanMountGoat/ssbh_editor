@@ -14,7 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 * Fixed an issue where the top border of the first UI element would not be visible in certain editors.
-* Fixed an issue where models would not use the appropriate roughness when rending specular cube maps.
+* Fixed an issue where models would not render with the appropriate roughness for specular cube maps.
 
 ## 0.12.2 - 2026-12-21
 ### Added
