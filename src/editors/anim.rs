@@ -32,51 +32,59 @@ pub fn anim_editor(
         .open(&mut open)
         .resizable(true)
         .show(ctx, |ui| {
-            egui::MenuBar::new().ui(ui, |ui| {
-                ui.menu_button("File", |ui| {
-                    if ui.button("Save").clicked() {
-                        saved |= save_file(anim, folder_name, file_name);
-                    }
-
-                    if ui.button("Save As...").clicked() {
-                        saved |= save_file_as(anim, folder_name, file_name, "Anim", "nuanmb");
-                    }
-                });
-
-                ui.menu_button("Help", |ui| {
-                    if github_button(ui, "Anim Editor Wiki").clicked() {
-                        let link = "https://github.com/ScanMountGoat/ssbh_editor/wiki/Anim-Editor";
-                        if let Err(e) = open::that(link) {
-                            error!("Failed to open {link}: {e}");
+            Panel::top("anim_top_panel").show(ui, |ui| {
+                egui::MenuBar::new().ui(ui, |ui| {
+                    ui.menu_button("File", |ui| {
+                        if ui.button("Save").clicked() {
+                            saved |= save_file(anim, folder_name, file_name);
                         }
-                    }
+
+                        if ui.button("Save As...").clicked() {
+                            saved |= save_file_as(anim, folder_name, file_name, "Anim", "nuanmb");
+                        }
+                    });
+
+                    ui.menu_button("Help", |ui| {
+                        if github_button(ui, "Anim Editor Wiki").clicked() {
+                            let link =
+                                "https://github.com/ScanMountGoat/ssbh_editor/wiki/Anim-Editor";
+                            if let Err(e) = open::that(link) {
+                                error!("Failed to open {link}: {e}");
+                            }
+                        }
+                    });
                 });
             });
-            ui.separator();
 
-            ui.horizontal(|ui| {
-                ui.selectable_value(
-                    &mut state.editor_tab,
-                    AnimEditorTab::Hierarchy,
-                    RichText::new("Hierarchy").heading(),
-                );
-                ui.selectable_value(
-                    &mut state.editor_tab,
-                    AnimEditorTab::Graph,
-                    RichText::new("Graph").heading(),
-                );
-                ui.selectable_value(
-                    &mut state.editor_tab,
-                    AnimEditorTab::List,
-                    RichText::new("List").heading(),
-                );
+            Panel::left("anim_left_panel")
+                .default_size(300.0)
+                .show(ui, |ui| select_track_panel(ui, anim, state));
+
+            CentralPanel::default().show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.selectable_value(
+                        &mut state.editor_tab,
+                        AnimEditorTab::Hierarchy,
+                        RichText::new("Hierarchy").heading(),
+                    );
+                    ui.selectable_value(
+                        &mut state.editor_tab,
+                        AnimEditorTab::Graph,
+                        RichText::new("Graph").heading(),
+                    );
+                    ui.selectable_value(
+                        &mut state.editor_tab,
+                        AnimEditorTab::List,
+                        RichText::new("List").heading(),
+                    );
+                });
+
+                match state.editor_tab {
+                    AnimEditorTab::Hierarchy => hierarchy_view(ui, anim, state),
+                    AnimEditorTab::Graph => graph_view(ui, anim, state),
+                    AnimEditorTab::List => list_view(ui, anim, state),
+                };
             });
-
-            match state.editor_tab {
-                AnimEditorTab::Hierarchy => hierarchy_view(ui, anim, state),
-                AnimEditorTab::Graph => graph_view(ui, anim, state),
-                AnimEditorTab::List => list_view(ui, anim, state),
-            };
         });
 
     EditorResponse {
@@ -87,248 +95,221 @@ pub fn anim_editor(
     }
 }
 
-fn hierarchy_view(ui: &mut egui::Ui, anim: &mut AnimData, _state: &mut AnimEditorState) {
+fn hierarchy_view(ui: &mut egui::Ui, anim: &mut AnimData, state: &mut AnimEditorState) {
     ScrollArea::vertical()
         .auto_shrink([false; 2])
         .show(ui, |ui| {
-            // TODO: Make names editable?
-            for group in &mut anim.groups {
-                CollapsingHeader::new(group.group_type.to_string())
-                    .default_open(false)
-                    .show(ui, |ui| {
-                        for node in &mut group.nodes {
-                            CollapsingHeader::new(&node.name)
-                                .default_open(true)
-                                .show(ui, |ui| {
-                                    for track in &mut node.tracks {
-                                        edit_track(ui, track);
-                                    }
-                                });
-                        }
-                    });
+            if let Some(track) = selected_track(&mut anim.groups, state) {
+                edit_track(ui, track);
             }
         });
 }
 
 fn graph_view(ui: &mut egui::Ui, anim: &mut AnimData, state: &mut AnimEditorState) {
-    select_track_panel(ui, anim, state);
-
-    CentralPanel::default().show(ui, |ui| {
-        let label_fmt = |pos: &HoverPosition| {
-            match pos {
-                HoverPosition::NearDataPoint {
-                    plot_name,
-                    position,
-                    ..
-                } => Some(format!(
-                    "{plot_name}\nframe = {}\nvalue = {}",
-                    position.x, position.y
-                )),
-                HoverPosition::Elsewhere { .. } => {
-                    // Don't show values when not hovering near a line.
-                    None
-                }
-            }
-        };
-
-        // Add a legend for labels and visibility toggles
-        let plot = Plot::new("anim_plot")
-            .allow_drag(false)
-            .allow_zoom(false)
-            .allow_scroll(false)
-            .label_formatter(label_fmt)
-            .legend(Legend::default().follow_insertion_order(true));
-
-        let mut shapes = Vec::new();
-
-        if let Some(track) = selected_track(&mut anim.groups, state) {
-            match &track.values {
-                TrackValues::Transform(values) => {
-                    let mut translation_x = Vec::new();
-                    let mut translation_y = Vec::new();
-                    let mut translation_z = Vec::new();
-
-                    let mut rotation_x = Vec::new();
-                    let mut rotation_y = Vec::new();
-                    let mut rotation_z = Vec::new();
-                    let mut rotation_w = Vec::new();
-
-                    let mut scale_x = Vec::new();
-                    let mut scale_y = Vec::new();
-                    let mut scale_z = Vec::new();
-
-                    for (i, t) in values.iter().enumerate() {
-                        translation_x.push([i as f64, t.translation.x as f64]);
-                        translation_y.push([i as f64, t.translation.y as f64]);
-                        translation_z.push([i as f64, t.translation.z as f64]);
-
-                        rotation_x.push([i as f64, t.rotation.x as f64]);
-                        rotation_y.push([i as f64, t.rotation.y as f64]);
-                        rotation_z.push([i as f64, t.rotation.z as f64]);
-                        rotation_w.push([i as f64, t.rotation.w as f64]);
-
-                        scale_x.push([i as f64, t.scale.x as f64]);
-                        scale_y.push([i as f64, t.scale.y as f64]);
-                        scale_z.push([i as f64, t.scale.z as f64]);
-                    }
-                    shapes.push(Line::new("translation.x", translation_x));
-                    shapes.push(Line::new("translation.y", translation_y));
-                    shapes.push(Line::new("translation.z", translation_z));
-
-                    shapes.push(Line::new("rotation.x", rotation_x));
-                    shapes.push(Line::new("rotation.y", rotation_y));
-                    shapes.push(Line::new("rotation.z", rotation_z));
-                    shapes.push(Line::new("rotation.w", rotation_w));
-
-                    shapes.push(Line::new("scale.x", scale_x));
-                    shapes.push(Line::new("scale.y", scale_y));
-                    shapes.push(Line::new("scale.z", scale_z));
-                }
-                TrackValues::UvTransform(values) => {
-                    let mut scale_us = Vec::new();
-                    let mut scale_vs = Vec::new();
-                    let mut rotations = Vec::new();
-                    let mut translate_us = Vec::new();
-                    let mut translate_vs = Vec::new();
-
-                    for (i, v) in values.iter().enumerate() {
-                        scale_us.push([i as f64, v.scale_u as f64]);
-                        scale_vs.push([i as f64, v.scale_v as f64]);
-
-                        rotations.push([i as f64, v.rotation as f64]);
-
-                        translate_us.push([i as f64, v.translate_u as f64]);
-                        translate_vs.push([i as f64, v.translate_v as f64]);
-                    }
-                    shapes.push(Line::new("scale_u", scale_us));
-                    shapes.push(Line::new("scale_v", scale_vs));
-
-                    shapes.push(Line::new("rotation", rotations));
-
-                    shapes.push(Line::new("translate_u", translate_us));
-                    shapes.push(Line::new("translate_v", translate_vs));
-                }
-                TrackValues::Float(values) => {
-                    let mut points = Vec::new();
-                    for (i, v) in values.iter().enumerate() {
-                        points.push([i as f64, *v as f64]);
-                    }
-                    shapes.push(Line::new("value", points));
-                }
-                TrackValues::PatternIndex(values) => {
-                    let mut points = Vec::new();
-                    for (i, v) in values.iter().enumerate() {
-                        points.push([i as f64, *v as f64]);
-                    }
-                    shapes.push(Line::new("value", points));
-                }
-                TrackValues::Boolean(values) => {
-                    let mut points = Vec::new();
-                    for (i, v) in values.iter().enumerate() {
-                        points.push([i as f64, if *v { 1.0 } else { 0.0 }]);
-                        // Each value lasts until the next frame.
-                        if i < values.len() - 1 {
-                            points.push([(i + 1) as f64, if *v { 1.0 } else { 0.0 }]);
-                        }
-                    }
-                    shapes.push(Line::new("value", points));
-                }
-                TrackValues::Vector4(values) => {
-                    let mut xs = Vec::new();
-                    let mut ys = Vec::new();
-                    let mut zs = Vec::new();
-                    let mut ws = Vec::new();
-
-                    for (i, v) in values.iter().enumerate() {
-                        xs.push([i as f64, v.x as f64]);
-                        ys.push([i as f64, v.y as f64]);
-                        zs.push([i as f64, v.z as f64]);
-                        ws.push([i as f64, v.w as f64]);
-                    }
-                    shapes.push(Line::new("x", xs));
-                    shapes.push(Line::new("y", ys));
-                    shapes.push(Line::new("z", zs));
-                    shapes.push(Line::new("w", ws));
-                }
+    let label_fmt = |pos: &HoverPosition| {
+        match pos {
+            HoverPosition::NearDataPoint {
+                plot_name,
+                position,
+                ..
+            } => Some(format!(
+                "{plot_name}\nframe = {}\nvalue = {}",
+                position.x, position.y
+            )),
+            HoverPosition::Elsewhere { .. } => {
+                // Don't show values when not hovering near a line.
+                None
             }
         }
+    };
 
-        plot.show(ui, |plot_ui| {
-            for shape in shapes {
-                plot_ui.line(shape);
+    // Add a legend for labels and visibility toggles
+    let plot = Plot::new("anim_plot")
+        .allow_drag(false)
+        .allow_zoom(false)
+        .allow_scroll(false)
+        .label_formatter(label_fmt)
+        .legend(Legend::default().follow_insertion_order(true));
+
+    let mut shapes = Vec::new();
+
+    if let Some(track) = selected_track(&mut anim.groups, state) {
+        match &track.values {
+            TrackValues::Transform(values) => {
+                let mut translation_x = Vec::new();
+                let mut translation_y = Vec::new();
+                let mut translation_z = Vec::new();
+
+                let mut rotation_x = Vec::new();
+                let mut rotation_y = Vec::new();
+                let mut rotation_z = Vec::new();
+                let mut rotation_w = Vec::new();
+
+                let mut scale_x = Vec::new();
+                let mut scale_y = Vec::new();
+                let mut scale_z = Vec::new();
+
+                for (i, t) in values.iter().enumerate() {
+                    translation_x.push([i as f64, t.translation.x as f64]);
+                    translation_y.push([i as f64, t.translation.y as f64]);
+                    translation_z.push([i as f64, t.translation.z as f64]);
+
+                    rotation_x.push([i as f64, t.rotation.x as f64]);
+                    rotation_y.push([i as f64, t.rotation.y as f64]);
+                    rotation_z.push([i as f64, t.rotation.z as f64]);
+                    rotation_w.push([i as f64, t.rotation.w as f64]);
+
+                    scale_x.push([i as f64, t.scale.x as f64]);
+                    scale_y.push([i as f64, t.scale.y as f64]);
+                    scale_z.push([i as f64, t.scale.z as f64]);
+                }
+                shapes.push(Line::new("translation.x", translation_x));
+                shapes.push(Line::new("translation.y", translation_y));
+                shapes.push(Line::new("translation.z", translation_z));
+
+                shapes.push(Line::new("rotation.x", rotation_x));
+                shapes.push(Line::new("rotation.y", rotation_y));
+                shapes.push(Line::new("rotation.z", rotation_z));
+                shapes.push(Line::new("rotation.w", rotation_w));
+
+                shapes.push(Line::new("scale.x", scale_x));
+                shapes.push(Line::new("scale.y", scale_y));
+                shapes.push(Line::new("scale.z", scale_z));
             }
-        });
+            TrackValues::UvTransform(values) => {
+                let mut scale_us = Vec::new();
+                let mut scale_vs = Vec::new();
+                let mut rotations = Vec::new();
+                let mut translate_us = Vec::new();
+                let mut translate_vs = Vec::new();
+
+                for (i, v) in values.iter().enumerate() {
+                    scale_us.push([i as f64, v.scale_u as f64]);
+                    scale_vs.push([i as f64, v.scale_v as f64]);
+
+                    rotations.push([i as f64, v.rotation as f64]);
+
+                    translate_us.push([i as f64, v.translate_u as f64]);
+                    translate_vs.push([i as f64, v.translate_v as f64]);
+                }
+                shapes.push(Line::new("scale_u", scale_us));
+                shapes.push(Line::new("scale_v", scale_vs));
+
+                shapes.push(Line::new("rotation", rotations));
+
+                shapes.push(Line::new("translate_u", translate_us));
+                shapes.push(Line::new("translate_v", translate_vs));
+            }
+            TrackValues::Float(values) => {
+                let mut points = Vec::new();
+                for (i, v) in values.iter().enumerate() {
+                    points.push([i as f64, *v as f64]);
+                }
+                shapes.push(Line::new("value", points));
+            }
+            TrackValues::PatternIndex(values) => {
+                let mut points = Vec::new();
+                for (i, v) in values.iter().enumerate() {
+                    points.push([i as f64, *v as f64]);
+                }
+                shapes.push(Line::new("value", points));
+            }
+            TrackValues::Boolean(values) => {
+                let mut points = Vec::new();
+                for (i, v) in values.iter().enumerate() {
+                    points.push([i as f64, if *v { 1.0 } else { 0.0 }]);
+                    // Each value lasts until the next frame.
+                    if i < values.len() - 1 {
+                        points.push([(i + 1) as f64, if *v { 1.0 } else { 0.0 }]);
+                    }
+                }
+                shapes.push(Line::new("value", points));
+            }
+            TrackValues::Vector4(values) => {
+                let mut xs = Vec::new();
+                let mut ys = Vec::new();
+                let mut zs = Vec::new();
+                let mut ws = Vec::new();
+
+                for (i, v) in values.iter().enumerate() {
+                    xs.push([i as f64, v.x as f64]);
+                    ys.push([i as f64, v.y as f64]);
+                    zs.push([i as f64, v.z as f64]);
+                    ws.push([i as f64, v.w as f64]);
+                }
+                shapes.push(Line::new("x", xs));
+                shapes.push(Line::new("y", ys));
+                shapes.push(Line::new("z", zs));
+                shapes.push(Line::new("w", ws));
+            }
+        }
+    }
+
+    plot.show(ui, |plot_ui| {
+        for shape in shapes {
+            plot_ui.line(shape);
+        }
     });
 }
 
 fn select_track_panel(ui: &mut egui::Ui, anim: &mut AnimData, state: &mut AnimEditorState) {
-    Panel::left("anim_left_panel")
-        .default_size(300.0)
+    ScrollArea::vertical()
+        .auto_shrink([false; 2])
         .show(ui, |ui| {
-            ScrollArea::vertical()
-                .auto_shrink([false; 2])
-                .show(ui, |ui| {
-                    for (g, group) in anim.groups.iter().enumerate() {
-                        CollapsingHeader::new(group.group_type.to_string())
-                            .default_open(false)
-                            .show(ui, |ui| {
-                                for (n, node) in &mut group.nodes.iter().enumerate() {
-                                    match &node.tracks[..] {
-                                        [t] => {
-                                            // Single tracks just use the group type as the name.
-                                            // Make the node selectable instead.
-                                            let mut selected = state.selected_group_index
-                                                == Some(g)
-                                                && state.selected_node_index == Some(n)
-                                                && state.selected_track_index == Some(0);
-                                            ui.selectable_value(
-                                                &mut selected,
-                                                true,
-                                                format!(
-                                                    "{} ({} frames)",
-                                                    node.name,
-                                                    t.values.len()
-                                                ),
-                                            );
-                                            if selected {
-                                                state.selected_group_index = Some(g);
-                                                state.selected_node_index = Some(n);
-                                                state.selected_track_index = Some(0);
-                                            }
-                                        }
-                                        tracks => {
-                                            CollapsingHeader::new(&node.name)
-                                                .default_open(true)
-                                                .show(ui, |ui| {
-                                                    for (t, track) in tracks.iter().enumerate() {
-                                                        let mut selected = state
-                                                            .selected_group_index
-                                                            == Some(g)
-                                                            && state.selected_node_index == Some(n)
-                                                            && state.selected_track_index
-                                                                == Some(t);
-                                                        ui.selectable_value(
-                                                            &mut selected,
-                                                            true,
-                                                            format!(
-                                                                "{} ({} frames)",
-                                                                track.name,
-                                                                track.values.len()
-                                                            ),
-                                                        );
-                                                        if selected {
-                                                            state.selected_group_index = Some(g);
-                                                            state.selected_node_index = Some(n);
-                                                            state.selected_track_index = Some(t);
-                                                        }
-                                                    }
-                                                });
-                                        }
+            for (g, group) in anim.groups.iter().enumerate() {
+                CollapsingHeader::new(group.group_type.to_string())
+                    .default_open(false)
+                    .show(ui, |ui| {
+                        for (n, node) in &mut group.nodes.iter().enumerate() {
+                            match &node.tracks[..] {
+                                [t] => {
+                                    // Single tracks just use the group type as the name.
+                                    // Make the node selectable instead.
+                                    let mut selected = state.selected_group_index == Some(g)
+                                        && state.selected_node_index == Some(n)
+                                        && state.selected_track_index == Some(0);
+                                    ui.selectable_value(
+                                        &mut selected,
+                                        true,
+                                        format!("{} ({} frames)", node.name, t.values.len()),
+                                    );
+                                    if selected {
+                                        state.selected_group_index = Some(g);
+                                        state.selected_node_index = Some(n);
+                                        state.selected_track_index = Some(0);
                                     }
                                 }
-                            });
-                    }
-                });
+                                tracks => {
+                                    CollapsingHeader::new(&node.name).default_open(true).show(
+                                        ui,
+                                        |ui| {
+                                            for (t, track) in tracks.iter().enumerate() {
+                                                let mut selected = state.selected_group_index
+                                                    == Some(g)
+                                                    && state.selected_node_index == Some(n)
+                                                    && state.selected_track_index == Some(t);
+                                                ui.selectable_value(
+                                                    &mut selected,
+                                                    true,
+                                                    format!(
+                                                        "{} ({} frames)",
+                                                        track.name,
+                                                        track.values.len()
+                                                    ),
+                                                );
+                                                if selected {
+                                                    state.selected_group_index = Some(g);
+                                                    state.selected_node_index = Some(n);
+                                                    state.selected_track_index = Some(t);
+                                                }
+                                            }
+                                        },
+                                    );
+                                }
+                            }
+                        }
+                    });
+            }
         });
 }
 
@@ -345,38 +326,33 @@ fn selected_track<'a>(
 }
 
 fn edit_track(ui: &mut egui::Ui, track: &mut ssbh_data::anim_data::TrackData) {
-    ui.label(&track.name);
-    ui.indent("indent", |ui| {
-        ui.checkbox(&mut track.compensate_scale, "Compensate Scale");
+    ui.text_edit_singleline(&mut track.name);
 
-        ui.checkbox(
-            &mut track.transform_flags.override_translation,
-            "Override Translation",
-        );
+    ui.checkbox(&mut track.compensate_scale, "Compensate Scale");
 
-        ui.checkbox(
-            &mut track.transform_flags.override_rotation,
-            "Override Rotation",
-        );
+    ui.checkbox(
+        &mut track.transform_flags.override_translation,
+        "Override Translation",
+    );
 
-        ui.checkbox(&mut track.transform_flags.override_scale, "Override Scale");
+    ui.checkbox(
+        &mut track.transform_flags.override_rotation,
+        "Override Rotation",
+    );
 
-        // TODO: Double check if this is accurately named.
-        ui.checkbox(
-            &mut track.transform_flags.override_compensate_scale,
-            "Override Compensate Scale",
-        );
-    });
+    ui.checkbox(&mut track.transform_flags.override_scale, "Override Scale");
+
+    // TODO: Double check if this is accurately named.
+    ui.checkbox(
+        &mut track.transform_flags.override_compensate_scale,
+        "Override Compensate Scale",
+    );
 }
 
 fn list_view(ui: &mut egui::Ui, anim: &mut AnimData, state: &mut AnimEditorState) {
-    select_track_panel(ui, anim, state);
-
-    CentralPanel::default().show(ui, |ui| {
-        if let Some(track) = selected_track(&mut anim.groups, state) {
-            track_value_grid(ui, track);
-        }
-    });
+    if let Some(track) = selected_track(&mut anim.groups, state) {
+        track_value_grid(ui, track);
+    }
 }
 
 fn track_value_grid(ui: &mut egui::Ui, track: &mut TrackData) {
