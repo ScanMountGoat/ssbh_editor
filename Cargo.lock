@@ -3321,7 +3321,7 @@ dependencies = [
 [[package]]
 name = "nutexb_wgpu"
 version = "0.1.0"
-source = "git+https://github.com/ScanMountGoat/ssbh_wgpu?rev=f94f406#f94f4063b944e1d5690f812146112cd317641323"
+source = "git+https://github.com/ScanMountGoat/ssbh_wgpu?rev=1ae5cf9#1ae5cf95f5bd83a08e88a0a34b5f6037aafd417b"
 dependencies = [
  "bytemuck",
  "nutexb",
@@ -5235,7 +5235,7 @@ dependencies = [
 [[package]]
 name = "ssbh_wgpu"
 version = "0.1.0"
-source = "git+https://github.com/ScanMountGoat/ssbh_wgpu?rev=f94f406#f94f4063b944e1d5690f812146112cd317641323"
+source = "git+https://github.com/ScanMountGoat/ssbh_wgpu?rev=1ae5cf9#1ae5cf95f5bd83a08e88a0a34b5f6037aafd417b"
 dependencies = [
  "aho-corasick",
  "bytemuck",

@@ -237,7 +237,7 @@ fn render_animation_sequence(
     // Render out an animation sequence using the loaded animations.
     let final_frame = app.max_final_frame_index(render_state);
     app.animation_state.current_frame = 0.0;
-    while app.animation_state.current_frame <= final_frame {
+    while app.animation_state.current_frame <= final_frame as f64 {
         app.animate(queue, render_state, width as f32, height as f32, 1.0);
 
         // The PerWorld data uses the animation transforms.

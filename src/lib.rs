@@ -501,10 +501,10 @@ pub struct SwingState {
 }
 
 pub struct AnimationState {
-    pub current_frame: f32,
+    pub current_frame: f64,
     pub is_playing: bool,
     pub should_loop: bool,
-    pub playback_speed: f32,
+    pub playback_speed: f64,
     pub should_update_animations: bool,
     pub selected_folder: usize,
     pub selected_slot: usize,

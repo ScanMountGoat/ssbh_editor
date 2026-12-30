@@ -81,7 +81,7 @@ impl SsbhApp {
             &self.camera_state,
             self.preferences.autohide_expressions,
             self.preferences.autohide_ink_meshes,
-            self.animation_state.current_frame,
+            self.animation_state.current_frame as f32,
             self.preferences.viewport_color,
         );
     }
@@ -96,8 +96,8 @@ impl SsbhApp {
     ) {
         render_state
             .renderer
-            .update_current_frame(queue, self.animation_state.current_frame);
-        render_state.animate_lighting(queue, self.animation_state.current_frame);
+            .update_current_frame(queue, self.animation_state.current_frame as f32);
+        render_state.animate_lighting(queue, self.animation_state.current_frame as f32);
         self.animate_viewport_camera(render_state, queue, width, height, scale_factor);
         self.animate_models(queue, render_state);
     }
@@ -113,7 +113,7 @@ impl SsbhApp {
         if let Some(anim) = &render_state.camera_anim
             && let Some(values) = animate_camera(
                 anim,
-                self.animation_state.current_frame,
+                self.animation_state.current_frame as f32,
                 self.camera_state.values.fov_y_radians,
                 self.camera_state.values.near_clip,
                 self.camera_state.values.far_clip,
@@ -143,7 +143,7 @@ impl SsbhApp {
         {
             render_model.update_per_object(
                 queue,
-                self.animation_state.current_frame,
+                self.animation_state.current_frame as f32,
                 &render_state.render_settings,
                 render_state.lighting_data.light.as_ref(),
             );
@@ -173,7 +173,7 @@ impl SsbhApp {
                     None
                 },
                 &render_state.shared_data,
-                self.animation_state.current_frame,
+                self.animation_state.current_frame as f32,
                 self.animation_state.should_loop,
             );
         }

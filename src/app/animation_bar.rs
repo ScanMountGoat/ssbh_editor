@@ -32,10 +32,13 @@ pub fn display_animation_bar(
                 // TODO: Show ticks?
                 // Use the slider for selecting valid frame ranges.
                 // Allow out of range values when not editing to support anims without final frames.
-                egui::Slider::new(&mut animation_state.current_frame, 0.0..=final_frame_index)
-                    .step_by(step)
-                    .show_value(false)
-                    .clamping(egui::SliderClamping::Edits),
+                egui::Slider::new(
+                    &mut animation_state.current_frame,
+                    0.0..=final_frame_index as f64,
+                )
+                .step_by(step)
+                .show_value(false)
+                .clamping(egui::SliderClamping::Edits),
             );
             if response.hovered() {
                 ui.input_mut(|i| {
@@ -55,7 +58,7 @@ pub fn display_animation_bar(
                         animation_state.should_update_animations = true;
                     } else if i.consume_key(egui::Modifiers::COMMAND, egui::Key::ArrowRight) {
                         // Go forward to last frame
-                        animation_state.current_frame = final_frame_index;
+                        animation_state.current_frame = final_frame_index as f64;
                         animation_state.should_update_animations = true;
                     } else if i.consume_key(egui::Modifiers::default(), egui::Key::ArrowUp) {
                         // Speed up by 0.01
