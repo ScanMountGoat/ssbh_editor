@@ -363,7 +363,7 @@ pub struct StageLightingState {
 #[derive(PartialEq, Eq, Default)]
 pub enum AnimEditorTab {
     #[default]
-    Hierarchy,
+    Properties,
     Graph,
     List,
 }

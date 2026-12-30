@@ -64,8 +64,8 @@ pub fn anim_editor(
                 ui.horizontal(|ui| {
                     ui.selectable_value(
                         &mut state.editor_tab,
-                        AnimEditorTab::Hierarchy,
-                        RichText::new("Hierarchy").heading(),
+                        AnimEditorTab::Properties,
+                        RichText::new("Properties").heading(),
                     );
                     ui.selectable_value(
                         &mut state.editor_tab,
@@ -80,7 +80,7 @@ pub fn anim_editor(
                 });
 
                 match state.editor_tab {
-                    AnimEditorTab::Hierarchy => hierarchy_view(ui, anim, state),
+                    AnimEditorTab::Properties => properties_view(ui, anim, state),
                     AnimEditorTab::Graph => graph_view(ui, anim, state),
                     AnimEditorTab::List => list_view(ui, anim, state),
                 };
@@ -95,9 +95,10 @@ pub fn anim_editor(
     }
 }
 
-fn hierarchy_view(ui: &mut egui::Ui, anim: &mut AnimData, state: &mut AnimEditorState) {
+fn properties_view(ui: &mut egui::Ui, anim: &mut AnimData, state: &mut AnimEditorState) {
     ScrollArea::vertical()
         .auto_shrink([false; 2])
+        .content_margin(egui::Margin::same(1))
         .show(ui, |ui| {
             if let Some(track) = selected_track(&mut anim.groups, state) {
                 edit_track(ui, track);
