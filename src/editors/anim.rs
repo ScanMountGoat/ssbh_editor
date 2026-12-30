@@ -4,7 +4,10 @@ use crate::{
     path::folder_editor_title,
     save_file, save_file_as,
 };
-use egui::{CentralPanel, CollapsingHeader, DragValue, Panel, RichText, ScrollArea};
+use egui::{
+    CentralPanel, CollapsingHeader, DragValue, Id, Panel, RichText, ScrollArea,
+    collapsing_header::CollapsingState,
+};
 use egui_extras::{Column, TableBuilder};
 use egui_plot::{HoverPosition, Legend, Line, Plot};
 
@@ -257,61 +260,104 @@ fn select_track_panel(ui: &mut egui::Ui, anim: &mut AnimData, state: &mut AnimEd
     ScrollArea::vertical()
         .auto_shrink([false; 2])
         .show(ui, |ui| {
-            for (g, group) in anim.groups.iter().enumerate() {
+            for (g, group) in anim.groups.iter_mut().enumerate() {
                 CollapsingHeader::new(group.group_type.to_string())
                     .default_open(false)
                     .show(ui, |ui| {
-                        for (n, node) in &mut group.nodes.iter().enumerate() {
+                        for (n, node) in &mut group.nodes.iter_mut().enumerate() {
                             match &node.tracks[..] {
                                 [t] => {
-                                    // Single tracks just use the group type as the name.
-                                    // Make the node selectable instead.
-                                    let mut selected = state.selected_group_index == Some(g)
-                                        && state.selected_node_index == Some(n)
-                                        && state.selected_track_index == Some(0);
-                                    ui.selectable_value(
-                                        &mut selected,
-                                        true,
-                                        format!("{} ({} frames)", node.name, t.values.len()),
-                                    );
-                                    if selected {
-                                        state.selected_group_index = Some(g);
-                                        state.selected_node_index = Some(n);
-                                        state.selected_track_index = Some(0);
+                                    if state.group_node_to_rename_index == Some((g, n)) {
+                                        if ui.text_edit_singleline(&mut node.name).lost_focus() {
+                                            state.group_node_to_rename_index = None;
+                                        }
+                                    } else {
+                                        // Single tracks just use the group type as the name.
+                                        // Make the node selectable instead.
+                                        let mut selected = state.selected_group_index == Some(g)
+                                            && state.selected_node_index == Some(n)
+                                            && state.selected_track_index == Some(0);
+                                        ui.selectable_value(
+                                            &mut selected,
+                                            true,
+                                            format!("{} ({} frames)", node.name, t.values.len()),
+                                        )
+                                        .context_menu(
+                                            |ui| {
+                                                if ui.button("Rename").clicked() {
+                                                    state.group_node_to_rename_index = Some((g, n));
+                                                    ui.close();
+                                                }
+                                            },
+                                        );
+                                        if selected {
+                                            state.selected_group_index = Some(g);
+                                            state.selected_node_index = Some(n);
+                                            state.selected_track_index = Some(0);
+                                        }
                                     }
                                 }
                                 tracks => {
-                                    CollapsingHeader::new(&node.name).default_open(true).show(
-                                        ui,
-                                        |ui| {
-                                            for (t, track) in tracks.iter().enumerate() {
-                                                let mut selected = state.selected_group_index
-                                                    == Some(g)
-                                                    && state.selected_node_index == Some(n)
-                                                    && state.selected_track_index == Some(t);
-                                                ui.selectable_value(
-                                                    &mut selected,
-                                                    true,
-                                                    format!(
-                                                        "{} ({} frames)",
-                                                        track.name,
-                                                        track.values.len()
-                                                    ),
-                                                );
-                                                if selected {
-                                                    state.selected_group_index = Some(g);
-                                                    state.selected_node_index = Some(n);
-                                                    state.selected_track_index = Some(t);
+                                    // TODO: properly sync open/close state.
+                                    let id = Id::unique(("anim_node", g, n));
+                                    if state.group_node_to_rename_index == Some((g, n)) {
+                                        CollapsingState::load_with_default_open(ui, id, true)
+                                            .show_header(ui, |ui| {
+                                                if ui
+                                                    .text_edit_singleline(&mut node.name)
+                                                    .lost_focus()
+                                                {
+                                                    state.group_node_to_rename_index = None;
                                                 }
-                                            }
-                                        },
-                                    );
+                                            })
+                                            .body(|ui| {
+                                                select_tracks(ui, state, g, n, tracks);
+                                            });
+                                    } else {
+                                        CollapsingHeader::new(&node.name)
+                                            .id_salt(id)
+                                            .default_open(true)
+                                            .show(ui, |ui| {
+                                                select_tracks(ui, state, g, n, tracks);
+                                            })
+                                            .header_response
+                                            .context_menu(|ui| {
+                                                if ui.button("Rename").clicked() {
+                                                    state.group_node_to_rename_index = Some((g, n));
+                                                    ui.close();
+                                                }
+                                            });
+                                    }
                                 }
                             }
                         }
                     });
             }
         });
+}
+
+fn select_tracks(
+    ui: &mut egui::Ui,
+    state: &mut AnimEditorState,
+    g: usize,
+    n: usize,
+    tracks: &[TrackData],
+) {
+    for (t, track) in tracks.iter().enumerate() {
+        let mut selected = state.selected_group_index == Some(g)
+            && state.selected_node_index == Some(n)
+            && state.selected_track_index == Some(t);
+        ui.selectable_value(
+            &mut selected,
+            true,
+            format!("{} ({} frames)", track.name, track.values.len()),
+        );
+        if selected {
+            state.selected_group_index = Some(g);
+            state.selected_node_index = Some(n);
+            state.selected_track_index = Some(t);
+        }
+    }
 }
 
 fn selected_track<'a>(

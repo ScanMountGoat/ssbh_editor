@@ -374,6 +374,7 @@ pub struct AnimEditorState {
     pub selected_group_index: Option<usize>,
     pub selected_node_index: Option<usize>,
     pub selected_track_index: Option<usize>,
+    pub group_node_to_rename_index: Option<(usize, usize)>,
 }
 
 const ICON_SIZE: f32 = 18.0;

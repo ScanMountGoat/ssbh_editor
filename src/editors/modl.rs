@@ -221,7 +221,7 @@ fn edit_modl_entries(
                                 if state.mesh_entry_to_rename == Some(i) {
                                     if ui
                                         .text_edit_singleline(&mut entry.mesh_object_name)
-                                        .changed()
+                                        .lost_focus()
                                     {
                                         state.mesh_entry_to_rename = None;
                                     }

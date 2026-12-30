@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Added
 * Added the option to rename the mesh object name in the Modl Editor by right clicking the label and clicking "Rename".
 * Added the option to edit bone transforms in the Skel Editor.
+* Added the option to rename nodes and tracks in the Anim Editor.
 
 ### Changed
 * Changed the file menu options to not show any icons.
